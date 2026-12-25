@@ -187,9 +187,10 @@ export default function Calculator({ open, onOpenChange }: CalculatorProps) {
     label: React.ReactNode;
     onPress: () => void;
     ariaLabel?: string;
+    variant?: "default" | "primary" | "destructive";
     className?: string;
   }[] = [
-    { label: "C", onPress: press({ type: "clear" }), className: "text-destructive" },
+    { label: "C", onPress: press({ type: "clear" }), variant: "destructive" },
     { label: <Delete className="size-5" aria-hidden />, onPress: press({ type: "backspace" }), ariaLabel: "Backspace" },
     { label: "%", onPress: press({ type: "percent" }) },
     { label: "÷", onPress: press({ type: "operator", op: "/" }) },
@@ -211,14 +212,18 @@ export default function Calculator({ open, onOpenChange }: CalculatorProps) {
     {
       label: "=",
       onPress: press({ type: "equals" }),
-      className: "bg-primary/15 hover:bg-primary/25 text-primary font-bold",
+      variant: "primary",
+      className: "font-bold bg-primary/12",
     },
   ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xs" aria-describedby={undefined}>
-        <DialogTitle>Calculator</DialogTitle>
+      <DialogContent
+        className="sm:max-w-xs [&_[data-slot=dialog-close]]:top-4 [&_[data-slot=dialog-close]]:right-4"
+        aria-describedby={undefined}
+      >
+        <DialogTitle className="-mt-2 text-primary font-black text-2xl">Calculate-it!</DialogTitle>
         <DialogDescription className="sr-only">
           A basic calculator. Type numbers and operators with the keyboard, or use
           the on-screen buttons.
@@ -233,15 +238,14 @@ export default function Calculator({ open, onOpenChange }: CalculatorProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-4">
           {keys.map((key, i) => (
             <Button
               key={i}
               type="button"
-              variant="default"
-              size="icon-lg"
+              variant={key.variant ?? "default"}
               aria-label={key.ariaLabel}
-              className={cn("text-lg font-semibold", key.className)}
+              className={cn("h-auto w-full aspect-square text-2xl font-semibold", key.className)}
               onClick={key.onPress}
             >
               {key.label}
