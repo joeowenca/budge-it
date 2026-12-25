@@ -220,10 +220,10 @@ export default function Calculator({ open, onOpenChange }: CalculatorProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-xs [&_[data-slot=dialog-close]]:top-4 [&_[data-slot=dialog-close]]:right-4"
+        className="sm:max-w-xs max-sm:w-[17.5rem] max-sm:p-4 [&_[data-slot=dialog-close]]:top-4 [&_[data-slot=dialog-close]]:right-4"
         aria-describedby={undefined}
       >
-        <DialogTitle className="-mt-2 text-primary font-black text-2xl">Calculate-it!</DialogTitle>
+        <DialogTitle className="sm:-mt-2 text-primary font-black text-2xl">Calculate-it!</DialogTitle>
         <DialogDescription className="sr-only">
           A basic calculator. Type numbers and operators with the keyboard, or use
           the on-screen buttons.
@@ -245,7 +245,7 @@ export default function Calculator({ open, onOpenChange }: CalculatorProps) {
               type="button"
               variant={key.variant ?? "default"}
               aria-label={key.ariaLabel}
-              className={cn("h-auto w-full aspect-square text-2xl font-semibold", key.className)}
+              className={cn("h-auto w-full aspect-square text-2xl max-sm:text-xl font-semibold", key.className)}
               onClick={key.onPress}
             >
               {key.label}
