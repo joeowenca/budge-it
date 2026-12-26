@@ -128,7 +128,13 @@
   * {
     @apply border-border outline-ring/50;
     /* Smoothly interpolate theme swaps (light <-> dark) instead of snapping.
-       Covers background-color, text, borders, fill/stroke. */
+       Covers background-color, text, borders, fill/stroke.
+       150ms is the canonical theme-swap duration app-wide: it matches
+       Tailwind's --default-transition-duration (used by transition-*
+       utilities) and must stay in sync with it. Overlay open/close
+       animations use tw-animate-css animation-duration-* utilities,
+       which set only the keyframe duration and never touch this
+       transition-duration, so theme swaps stay uniform everywhere. */
     transition-property: background-color, border-color, color, fill, stroke;
     transition-duration: 150ms;
     transition-timing-function: ease-out;
