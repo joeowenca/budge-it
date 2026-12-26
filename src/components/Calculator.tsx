@@ -189,23 +189,24 @@ export default function Calculator({ open, onOpenChange }: CalculatorProps) {
     ariaLabel?: string;
     variant?: "default" | "primary" | "destructive";
     className?: string;
+    op?: Operator;
   }[] = [
     { label: "C", onPress: press({ type: "clear" }), variant: "destructive" },
     { label: <Delete className="size-5" aria-hidden />, onPress: press({ type: "backspace" }), ariaLabel: "Backspace" },
     { label: "%", onPress: press({ type: "percent" }) },
-    { label: "÷", onPress: press({ type: "operator", op: "/" }) },
+    { label: "÷", onPress: press({ type: "operator", op: "/" }), op: "/" },
     { label: "7", onPress: press({ type: "digit", digit: "7" }) },
     { label: "8", onPress: press({ type: "digit", digit: "8" }) },
     { label: "9", onPress: press({ type: "digit", digit: "9" }) },
-    { label: "×", onPress: press({ type: "operator", op: "*" }) },
+    { label: "×", onPress: press({ type: "operator", op: "*" }), op: "*" },
     { label: "4", onPress: press({ type: "digit", digit: "4" }) },
     { label: "5", onPress: press({ type: "digit", digit: "5" }) },
     { label: "6", onPress: press({ type: "digit", digit: "6" }) },
-    { label: "−", onPress: press({ type: "operator", op: "-" }) },
+    { label: "−", onPress: press({ type: "operator", op: "-" }), op: "-" },
     { label: "1", onPress: press({ type: "digit", digit: "1" }) },
     { label: "2", onPress: press({ type: "digit", digit: "2" }) },
     { label: "3", onPress: press({ type: "digit", digit: "3" }) },
-    { label: "+", onPress: press({ type: "operator", op: "+" }) },
+    { label: "+", onPress: press({ type: "operator", op: "+" }), op: "+" },
     { label: "±", onPress: press({ type: "toggle-sign" }), ariaLabel: "Toggle sign" },
     { label: "0", onPress: press({ type: "digit", digit: "0" }) },
     { label: ".", onPress: press({ type: "dot" }), ariaLabel: "Decimal point" },
@@ -245,7 +246,11 @@ export default function Calculator({ open, onOpenChange }: CalculatorProps) {
               type="button"
               variant={key.variant ?? "default"}
               aria-label={key.ariaLabel}
-              className={cn("h-auto w-full aspect-square text-2xl max-sm:text-xl font-semibold", key.className)}
+              className={cn(
+                "h-auto w-full aspect-square text-2xl max-sm:text-xl font-semibold",
+                key.op === state.pendingOp && "bg-primary text-white",
+                key.className
+              )}
               onClick={key.onPress}
             >
               {key.label}
