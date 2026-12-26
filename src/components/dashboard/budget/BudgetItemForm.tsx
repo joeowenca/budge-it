@@ -98,7 +98,7 @@ export function BudgetItemForm({
             value={budgetItem.amount}
             onChange={handleAmountChange}
             placeholder={amountPlaceholder}
-            className="font-medium w-20 h-7 px-1.5 py-1 text-yellow-800 bg-yellow-500/15 border-yellow-600/20 hover:border-yellow-900 tracking-wider text-sm"
+            className="font-medium w-20 h-7 px-1.5 py-1 text-yellow-800 dark:text-yellow-300 placeholder:text-yellow-800/60 dark:placeholder:text-yellow-300/60 bg-yellow-500/15 dark:bg-yellow-500/20 border-yellow-600/20 hover:border-yellow-900 tracking-wider text-sm"
           />
           </div>
           {isAddMode ? (
