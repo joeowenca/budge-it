@@ -111,13 +111,13 @@
      tuned independently of the base --destructive fill (hover:bg-destructive-hover).
      In light mode hover typically goes a shade darker; in dark mode it goes
      lighter (see .dark below). */
-  --destructive-hover: oklch(0.52 0.245 27.325);
+  --destructive-hover: oklch(63.7% 0.237 25.331);
   /* Semantic status colours (light mode). One knob per meaning: every
      red/green/yellow accent in the app rides on these via utilities like
      text-destructive, text-success, bg-warning/15. The *-foreground
      tokens are the text colour used on solid destructive/success
      fills (e.g. active tabs, hover states on icon buttons). */
-  --success: oklch(0.627 0.194 149.214);
+  --success: oklch(0.723 0.219 149.579);
   --success-foreground: oklch(1 0 0);
   --warning: oklch(0.476 0.114 61.907);
   /* Warning bg (light mode): companion knob to --warning for tinted
