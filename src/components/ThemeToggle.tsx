@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
+import { updateTheme } from "@/app/actions/theme";
 import { Button } from "@/components/ui/button";
 
 const THEME_KEY = "theme";
@@ -25,11 +26,14 @@ export default function ThemeToggle() {
   const toggle = () => {
     const next = !isDark;
     document.documentElement.classList.toggle("dark", next);
+    const theme = next ? "dark" : "light";
     try {
-      localStorage.setItem(THEME_KEY, next ? "dark" : "light");
+      localStorage.setItem(THEME_KEY, theme);
     } catch {
       // localStorage unavailable (e.g. private mode) — theme still toggles for this session.
     }
+    // Persist to the users table (fire-and-forget; localStorage is the fast path).
+    void updateTheme(theme).catch(() => {});
   };
 
   return (
