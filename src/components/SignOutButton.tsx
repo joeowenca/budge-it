@@ -1,16 +1,21 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { signOut } from "@/app/actions/auth";
+import { Button } from "@/components/ui/button";
 
 export default function SignOutButton() {
   return (
     <form action={signOut}>
-      <button 
-        type="submit" 
-        className="text-sm font-medium hover:underline cursor-pointer whitespace-nowrap"
+      <Button
+        type="submit"
+        variant="outline"
+        size="icon"
+        aria-label="Sign out"
+        title="Sign out"
       >
-        Sign Out
-      </button>
+        <LogOut className="size-4" />
+      </Button>
     </form>
   );
 }
