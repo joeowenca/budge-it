@@ -1,8 +1,9 @@
 import { BudgetNet } from "./BudgetNet";
+import { SpendingAvailable } from "./SpendingAvailable";
 import { UpcomingPayments } from "./UpcomingPayments";
 import BudgetSection from "./BudgetSection";
 import { getBudgetCategories, getBudgetItems } from "@/app/actions/budgetActions";
-import { getFrequencyMultiplier } from "@/lib/utils";
+import { getFrequencyMultiplier, getPayPeriod, getOccurrencesInPeriod } from "@/lib/utils";
 
 type Category = NonNullable<Awaited<ReturnType<typeof getBudgetCategories>>["data"]>[number];
 type BudgetItem = NonNullable<Awaited<ReturnType<typeof getBudgetItems>>["data"]>[number];
@@ -118,11 +119,26 @@ export default async function Budget() {
 
 
 
+  // "Spending available": the first income item's amount minus every expense /
+  // savings occurrence that lands in the current pay period (the same set the
+  // Upcoming section lists).
+  let spendingAvailable = 0;
+  if (firstIncomeItem) {
+    const { start, end } = getPayPeriod(firstIncomeItem);
+    let periodPaymentsTotal = 0;
+    for (const item of [...expenseItems, ...savingsItems]) {
+      if (item.isArchived) continue;
+      periodPaymentsTotal += getOccurrencesInPeriod(item, start, end).length * item.amount;
+    }
+    spendingAvailable = firstIncomeItem.amount - periodPaymentsTotal;
+  }
+
   return (
     <div className="h-full flex flex-col">
       <div className="flex-1 min-h-0">
         <div className="h-full lg:overflow-y-auto px-3 sm:px-5 py-5">
           <div className="space-y-6 mt-4">
+            <SpendingAvailable amount={spendingAvailable} />
             <BudgetNet 
               incomeTotal={incomeTotalAmount} 
               expensesTotal={expensesTotalAmount} 
