@@ -13,6 +13,7 @@ export default function SignOutButton() {
         size="icon"
         aria-label="Sign out"
         title="Sign out"
+        className="rounded-full border-0 bg-muted hover:bg-destructive-hover hover:text-destructive-foreground dark:hover:bg-destructive-hover"
       >
         <LogOut className="size-4" />
       </Button>

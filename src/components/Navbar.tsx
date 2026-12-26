@@ -30,6 +30,7 @@ export default function Navbar() {
           aria-label="Toggle calculator"
           aria-pressed={calcOpen}
           onClick={() => setCalcOpen((v) => !v)}
+          className="rounded-full border-0 bg-muted hover:bg-primary hover:text-primary-foreground dark:hover:bg-primary"
         >
           <CalculatorIcon className="size-4" />
         </Button>
