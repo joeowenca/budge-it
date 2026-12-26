@@ -259,7 +259,7 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
 
         <DragOverlay>
           {activeCategory && activeCategoryForDisplay ? (
-            <div className="w-full opacity-75 blur-xs bg-white cursor-grabbing">
+            <div className="w-full opacity-75 blur-xs cursor-grabbing">
               <BudgetCategory
                 category={activeCategoryForDisplay}
                 items={activeCategory.budgetItems}

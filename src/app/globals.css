@@ -33,6 +33,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-pill-blue: var(--pill-blue);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -48,13 +49,17 @@
 
 :root {
   --radius: 0.625rem;
+  /* Brand blue (light mode). Tweak here to change every primary-tinted item
+     (logo, hovers, etc.) — dark mode equivalent lives in .dark below. */
+  --primary: oklch(0.546 0.245 262.881);
+  /* Blue pill (income amounts). Separate from --primary so it can be tuned on its own. */
+  --pill-blue: oklch(0.546 0.245 262.881);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(54.6% 0.245 262.881);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -88,7 +93,11 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
+  /* Brand blue (dark mode): same hue/chroma as light mode, a pinch darker.
+     Tweak here to change every primary-tinted item in dark mode. */
+  --primary: oklch(42.4% 0.199 265.638);
+  /* Blue pill (dark mode): lighter than --primary so it pops on dark backgrounds. */
+  --pill-blue: oklch(0.7 0.18 262.881);
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
@@ -118,6 +127,18 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    /* Smoothly interpolate theme swaps (light <-> dark) instead of snapping.
+       Covers background-color, text, borders, fill/stroke. */
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+
+  /* Respect users who ask for reduced motion: no theme fade. */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none;
+    }
   }
   body {
     @apply bg-background text-foreground;

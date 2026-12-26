@@ -92,7 +92,7 @@ export function BudgetItemForm({
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1">
-            <p className="text-yellow-800">$</p>
+            <p className="text-yellow-800 dark:text-yellow-300">$</p>
             <Input
             type="text"
             value={budgetItem.amount}
