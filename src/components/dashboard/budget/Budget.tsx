@@ -3,7 +3,7 @@ import { SpendingAvailable } from "./SpendingAvailable";
 import { UpcomingPayments } from "./UpcomingPayments";
 import BudgetSection from "./BudgetSection";
 import { getBudgetCategories, getBudgetItems } from "@/app/actions/budgetActions";
-import { getFrequencyMultiplier, getPayPeriod, getOccurrencesInPeriod } from "@/lib/utils";
+import { formatPeriodLabel, getFrequencyMultiplier, getPayPeriod, getOccurrencesInPeriod } from "@/lib/utils";
 
 type Category = NonNullable<Awaited<ReturnType<typeof getBudgetCategories>>["data"]>[number];
 type BudgetItem = NonNullable<Awaited<ReturnType<typeof getBudgetItems>>["data"]>[number];
@@ -100,7 +100,7 @@ export default async function Budget() {
   const savingsTotalAmount = calculateTotal(savingsItems);
 
   // The FIRST income item (as displayed in the Income section) defines the
-  // current pay period for the "Upcoming payments" section.
+  // current pay period shown under the "Period" heading.
   let firstIncomeItem: BudgetItem | null = null;
   for (const category of incomeCategoriesWithBudgetItems) {
     if (category.isArchived) continue;
@@ -116,6 +116,14 @@ export default async function Budget() {
       break;
     }
   }
+
+  let periodLabel: string | null = null;
+  if (firstIncomeItem) {
+    const { start, end } = getPayPeriod(firstIncomeItem);
+    periodLabel = formatPeriodLabel(start, end);
+  }
+
+  const monthlyLabel = new Date().toLocaleString("default", { month: "long" });
 
 
 
@@ -138,15 +146,30 @@ export default async function Budget() {
       <div className="flex-1 min-h-0">
         <div className="h-full lg:overflow-y-auto px-3 sm:px-5 py-5">
           <div className="space-y-6 mt-4">
+            <div className="px-1">
+              <div className="flex items-center w-full">
+                <h2 className="text-2xl flex-1 font-bold">Period</h2>
+              </div>
+              {periodLabel && (
+                <p className="text-sm font-medium tracking-wide text-muted-foreground">{periodLabel}</p>
+              )}
+            </div>
             <SpendingAvailable amount={spendingAvailable} />
+            <UpcomingPayments
+              firstIncomeItem={firstIncomeItem}
+              paymentItems={[...expenseItems, ...savingsItems]}
+            />
+            <div className="px-1">
+              <hr></hr>
+              <div className="flex items-center w-full pt-4">
+                <h2 className="text-2xl flex-1 font-bold">Month</h2>
+              </div>
+              <p className="text-sm font-medium tracking-wide text-muted-foreground">{monthlyLabel}</p>
+            </div>
             <BudgetNet 
               incomeTotal={incomeTotalAmount} 
               expensesTotal={expensesTotalAmount} 
               savingsTotal={savingsTotalAmount} 
-            />
-            <UpcomingPayments
-              firstIncomeItem={firstIncomeItem}
-              paymentItems={[...expenseItems, ...savingsItems]}
             />
             <BudgetSection title="Income" categories={incomeCategoriesWithBudgetItems} budgetType="income" />
             <BudgetSection title="Expenses" categories={expenseCategoriesWithBudgetItems} budgetType="expense" />

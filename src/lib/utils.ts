@@ -252,6 +252,21 @@ export function getOccurrencesInPeriod(item: ReadBudgetItemType, start: Date, en
   return dates;
 }
 
+export function formatPeriodLabel(start: Date, end: Date): string {
+  // The period is half-open [start, end): the end date is the NEXT income date,
+  // so the last day that actually falls in this period is end - 1 day.
+  const lastDay = new Date(end);
+  lastDay.setDate(lastDay.getDate() - 1);
+
+  const startLabel = `${start.toLocaleString("default", { month: "short" })} ${getOrdinal(start.getDate())}`;
+  const endLabel = `${lastDay.toLocaleString("default", { month: "short" })} ${getOrdinal(lastDay.getDate())}`;
+  const sameYear = start.getFullYear() === lastDay.getFullYear();
+
+  return sameYear
+    ? `${startLabel} – ${endLabel}`
+    : `${startLabel}, ${start.getFullYear()} – ${endLabel}, ${lastDay.getFullYear()}`;
+}
+
 export function getOrdinal(n: number): string {
   if (n < 1 || n > 31) return String(n); // just in case
   if (n >= 11 && n <= 13) return n + "th"; // special case for teens

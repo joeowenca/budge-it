@@ -31,21 +31,6 @@ interface UpcomingPaymentsProps {
   paymentItems: ReadBudgetItemType[];
 }
 
-function formatPeriodLabel(start: Date, end: Date): string {
-  // The period is half-open [start, end): the end date is the NEXT income date,
-  // so the last day that actually falls in this period is end - 1 day.
-  const lastDay = new Date(end);
-  lastDay.setDate(lastDay.getDate() - 1);
-
-  const startLabel = `${start.toLocaleString("default", { month: "short" })} ${getOrdinal(start.getDate())}`;
-  const endLabel = `${lastDay.toLocaleString("default", { month: "short" })} ${getOrdinal(lastDay.getDate())}`;
-  const sameYear = start.getFullYear() === lastDay.getFullYear();
-
-  return sameYear
-    ? `${startLabel} – ${endLabel}`
-    : `${startLabel}, ${start.getFullYear()} – ${endLabel}, ${lastDay.getFullYear()}`;
-}
-
 export function UpcomingPayments({ firstIncomeItem, paymentItems }: UpcomingPaymentsProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -56,9 +41,9 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems }: UpcomingPaym
     return d;
   }, []);
 
-  const { rows, period } = useMemo(() => {
+  const rows = useMemo(() => {
     if (!firstIncomeItem) {
-      return { rows: [] as UpcomingPaymentRow[], period: null };
+      return [] as UpcomingPaymentRow[];
     }
 
     const { start, end } = getPayPeriod(firstIncomeItem, today);
@@ -80,7 +65,7 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems }: UpcomingPaym
     }
 
     collected.sort((a, b) => a.date.getTime() - b.date.getTime());
-    return { rows: collected, period: { start, end } };
+    return collected;
   }, [firstIncomeItem, paymentItems, today]);
 
   const total = rows.reduce((sum, row) => sum + row.amount, 0);
@@ -110,12 +95,6 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems }: UpcomingPaym
 
       {isExpanded && (
         <>
-          {period && (
-            <p className="text-xs font-medium tracking-wide text-muted-foreground">
-              Period: {formatPeriodLabel(period.start, period.end)}
-            </p>
-          )}
-
           <div className="space-y-1 mt-3">
             {rows.length === 0 ? (
               <p className="text-sm text-muted-foreground">
