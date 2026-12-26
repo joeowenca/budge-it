@@ -721,3 +721,54 @@ export async function updateCategorySortOrder(
     };
   }
 }
+
+/**
+ * Persist the complete sort order of a user's budget categories in a single
+ * transaction. Used to batch rapid drag-and-drop reorders into one network call:
+ * the client debounces drops and sends the final order once, so N quick drags
+ * cost 1 write instead of N, with no interleaved-write races.
+ * @param orderedIds - Category ids (as strings) in their final display order
+ */
+export async function updateCategorySortOrderBatch(
+  orderedIds: string[]
+): Promise<ActionResult> {
+  try {
+    const user = await checkUser();
+    if (!user) {
+      return { success: false, error: "Unauthorized" };
+    }
+
+    const ids = orderedIds
+      .map((id) => Number(id))
+      .filter((id) => Number.isInteger(id) && id > 0);
+
+    if (ids.length === 0) {
+      return { success: true };
+    }
+
+    await db.transaction(async (tx) => {
+      for (let i = 0; i < ids.length; i++) {
+        await tx
+          .update(budgetCategories)
+          .set({
+            sortOrder: i + 1,
+            updatedAt: new Date(),
+          })
+          .where(and(
+            eq(budgetCategories.id, ids[i]),
+            eq(budgetCategories.userId, user.id)
+          ));
+      }
+    });
+
+    revalidatePath("/");
+
+    return { success: true };
+  } catch (error) {
+    console.error("Error batch updating category sort order:", error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to update category sort order",
+    };
+  }
+}

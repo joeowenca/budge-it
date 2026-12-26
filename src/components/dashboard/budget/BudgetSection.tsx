@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { CategoryWithBudgetItems } from "./Budget";
 import { BudgetCategory } from "./BudgetCategory";
 import type { BudgetType } from "@/db/schema";
@@ -26,7 +26,20 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useRouter } from "next/navigation";
-import { updateCategorySortOrder } from "@/app/actions/budgetActions";
+import { updateCategorySortOrderBatch } from "@/app/actions/budgetActions";
+
+// How long to wait after the last drop before persisting the order.
+// Rapid drags within this window collapse into a single network call.
+const SORT_FLUSH_DELAY_MS = 500;
+
+// Standalone persist used by the unmount cleanup (no component state touched).
+async function persistCategoryOrder(order: string[]) {
+  const result = await updateCategorySortOrderBatch(order);
+  if (!result.success) {
+    console.error("Failed to save category order:", result.error);
+  }
+  return result;
+}
 
 export const titleColors: Record<string, AmountPillColorTypes> = {
   Income: "blue",
@@ -43,6 +56,11 @@ interface BudgetSectionProps {
 export default function BudgetSection({ title, categories, budgetType }: BudgetSectionProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
+  // Optimistic category order: set synchronously on drop so the UI reorders
+  // instantly instead of waiting for the server round-trip + router.refresh().
+  // It's tagged with the server order key it was derived from; if the server
+  // order changes (refresh lands, category added, etc.) we fall back to it.
+  const [optimisticOrder, setOptimisticOrder] = useState<{ ids: string[]; serverKey: string } | null>(null);
   const [categoryStates, setCategoryStates] = useState<
     Record<string, { isExpanded: boolean; isEditing: boolean }>
   >({});
@@ -61,13 +79,65 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
   }
 
   const filteredCategories = categories.filter((category) => !category.isArchived);
-  const categoryIds = filteredCategories.map((cat) => cat.id.toString());
+  const serverIds = filteredCategories.map((cat) => cat.id.toString());
+  const serverOrderKey = serverIds.join(",");
+
+  // While an optimistic reorder is in flight, render from it; otherwise use server order.
+  const categoryIds =
+    optimisticOrder && optimisticOrder.serverKey === serverOrderKey
+      ? optimisticOrder.ids
+      : serverIds;
+
+  // Tracks the latest pending order + the flush timer so a burst of drops
+  // results in exactly one server call containing the final order.
+  const pendingOrderRef = useRef<string[] | null>(null);
+  const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const serverOrderKeyRef = useRef(serverOrderKey);
+
+  useEffect(() => {
+    serverOrderKeyRef.current = serverOrderKey;
+  }, [serverOrderKey]);
+
+  function flushPendingOrder() {
+    flushTimerRef.current = null;
+    const order = pendingOrderRef.current;
+    pendingOrderRef.current = null;
+    if (!order) return;
+
+    // The user dragged things back to where the server already has them -
+    // skip the network call entirely.
+    if (order.join(",") === serverOrderKeyRef.current) return;
+
+    void persistCategoryOrder(order).then((result) => {
+      if (result.success) {
+        router.refresh();
+      } else {
+        // Persist failed - revert the optimistic UI back to the server order.
+        setOptimisticOrder(null);
+      }
+    });
+  }
+
+  function scheduleFlush() {
+    if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
+    flushTimerRef.current = setTimeout(flushPendingOrder, SORT_FLUSH_DELAY_MS);
+  }
+
+  // Flush any pending order when leaving the page so the last drop isn't lost.
+  useEffect(() => {
+    return () => {
+      if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
+      const order = pendingOrderRef.current;
+      pendingOrderRef.current = null;
+      if (order) void persistCategoryOrder(order);
+    };
+  }, []);
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
   };
 
-  const handleDragEnd = async (event: DragEndEvent) => {
+  const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     
     setActiveId(null);
@@ -85,23 +155,13 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
 
     const newOrder = arrayMove(categoryIds, oldIndex, newIndex);
 
-    const prevItemId = newOrder[newIndex - 1];
-    const nextItemId = newOrder[newIndex + 1];
+    // Optimistically render the new order immediately, before the DB write.
+    setOptimisticOrder({ ids: newOrder, serverKey: serverOrderKey });
 
-    const draggedId = parseInt(active.id as string);
-
-    const newPreviousId = prevItemId ? parseInt(prevItemId) : null;
-    const newNextId = nextItemId ? parseInt(nextItemId) : null;
-
-    const result = await updateCategorySortOrder(
-      draggedId,
-      newPreviousId,
-      newNextId
-    );
-
-    if (result.success) {
-      router.refresh();
-    }
+    // Persist debounced: rapid drags collapse into one batched write of the
+    // final order, so quick repeated drops don't flood the DB/network.
+    pendingOrderRef.current = newOrder;
+    scheduleFlush();
   };
 
   const handleDragCancel = () => {
@@ -168,7 +228,9 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
             {filteredCategories.length === 0 ? (
               <p className="text-sm text-muted-foreground ml-1">No categories yet - add one below!</p>
             ) : (
-              filteredCategories.map((category) => {
+              categoryIds.map((id) => {
+                const category = filteredCategories.find((c) => c.id.toString() === id);
+                if (!category) return null;
                 const currentState = getCategoryState(category.id.toString(), category.budgetItems.length);
 
                 const categoryForDisplay = {
