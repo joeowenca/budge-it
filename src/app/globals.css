@@ -33,7 +33,16 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
-  --color-pill-blue: var(--pill-blue);
+  --color-pill-blue: var(--pill-blue-text);
+  --color-pill-green: var(--pill-green-text);
+  --color-pill-red: var(--pill-red-text);
+  --color-pill-yellow: var(--pill-yellow-text);
+  --color-pill-gray: var(--pill-gray-text);
+  --color-pill-blue-bg: var(--pill-blue-bg);
+  --color-pill-green-bg: var(--pill-green-bg);
+  --color-pill-red-bg: var(--pill-red-bg);
+  --color-pill-yellow-bg: var(--pill-yellow-bg);
+  --color-pill-gray-bg: var(--pill-gray-bg);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -52,8 +61,21 @@
   /* Brand blue (light mode). Tweak here to change every primary-tinted item
      (logo, hovers, etc.) — dark mode equivalent lives in .dark below. */
   --primary: oklch(0.546 0.245 262.881);
-  /* Blue pill (income amounts). Separate from --primary so it can be tuned on its own. */
-  --pill-blue: oklch(0.546 0.245 262.881);
+  /* Amount pill colours (light mode). Each pill colour has a text
+     variable (--pill-x-text -> text-pill-x utilities) and a background
+     variable (--pill-x-bg -> bg-pill-x-bg utilities). AmountPill.tsx
+     applies an opacity modifier to the bg utilities for the tint.
+     Tweak here to restyle every pill in light mode. */
+  --pill-blue-text: oklch(0.546 0.245 262.881);
+  --pill-blue-bg: oklch(0.546 0.245 262.881);
+  --pill-green-text: oklch(0.527 0.154 150.069);
+  --pill-green-bg: oklch(0.723 0.219 149.579);
+  --pill-red-text: oklch(0.577 0.245 27.325);
+  --pill-red-bg: oklch(0.637 0.237 25.331);
+  --pill-yellow-text: oklch(0.476 0.114 61.907);
+  --pill-yellow-bg: oklch(0.795 0.184 86.047);
+  --pill-gray-text: oklch(0.278 0.033 256.848);
+  --pill-gray-bg: oklch(0.446 0.03 256.802);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -96,8 +118,18 @@
   /* Brand blue (dark mode): same hue/chroma as light mode, a pinch darker.
      Tweak here to change every primary-tinted item in dark mode. */
   --primary: oklch(42.4% 0.199 265.638);
-  /* Blue pill (dark mode): lighter than --primary so it pops on dark backgrounds. */
-  --pill-blue: oklch(0.7 0.18 262.881);
+  /* Amount pill colours (dark mode): lighter text variants so pills
+     pop on dark backgrounds. Tweak here to restyle every pill in dark mode. */
+  --pill-blue-text: oklch(0.7 0.18 262.881);
+  --pill-blue-bg: oklch(0.7 0.18 262.881);
+  --pill-green-text: oklch(0.792 0.209 151.711);
+  --pill-green-bg: oklch(0.723 0.219 149.579);
+  --pill-red-text: oklch(0.704 0.191 22.216);
+  --pill-red-bg: oklch(0.637 0.237 25.331);
+  --pill-yellow-text: oklch(0.905 0.182 98.111);
+  --pill-yellow-bg: oklch(0.795 0.184 86.047);
+  --pill-gray-text: oklch(0.872 0.01 258.338);
+  --pill-gray-bg: oklch(0.551 0.027 264.364);
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);

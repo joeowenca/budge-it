@@ -7,12 +7,15 @@ interface AmountPillProps {
 }
 
 export function AmountPill({ amount, color, className }: AmountPillProps) {
+    // Colours are defined as CSS variables in globals.css: --pill-x-text
+    // (text colour) and --pill-x-bg (background base), per mode.
+    // The bg utilities get an opacity modifier for the tint.
     const colors: Record<string, string> = {
-        blue: "text-pill-blue bg-pill-blue/10 dark:bg-pill-blue/15",
-        green: "text-green-700 bg-green-500/10 dark:text-green-400 dark:bg-green-500/15",
-        red: "text-red-600 bg-red-500/10 dark:text-red-400 dark:bg-red-500/15",
-        yellow: "text-yellow-800 bg-yellow-500/15 dark:text-yellow-300 dark:bg-yellow-500/20",
-        gray: "text-gray-800 bg-gray-600/10 dark:text-gray-300 dark:bg-gray-500/15"
+        blue: "text-pill-blue bg-pill-blue-bg/10 dark:bg-pill-blue-bg/15",
+        green: "text-pill-green bg-pill-green-bg/10 dark:bg-pill-green-bg/15",
+        red: "text-pill-red bg-pill-red-bg/10 dark:bg-pill-red-bg/15",
+        yellow: "text-pill-yellow bg-pill-yellow-bg/15 dark:bg-pill-yellow-bg/20",
+        gray: "text-pill-gray bg-pill-gray-bg/10 dark:bg-pill-gray-bg/15"
     };
 
     const colorClasses = color && colors[color] ? colors[color] : colors.gray;
