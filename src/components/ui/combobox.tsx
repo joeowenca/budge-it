@@ -151,7 +151,7 @@ export function Combobox({
                   key={`create-${searchValue.trim()}`}
                   value={searchValue.trim()}
                   onSelect={handleCreate}
-                  className="text-pill-blue! font-medium"
+                  className="text-action-blue! font-medium"
                 >
                   <Check className="mr-2 h-4 w-4 opacity-0" />
                   {createText(searchValue.trim())}

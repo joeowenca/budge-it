@@ -196,7 +196,7 @@ export function BudgetCategoryForm({
                 {/* Cancel Button */}
                 <div
                     onClick={closeForm}
-                    className="rounded-full cursor-pointer text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive p-1.25 transition-all"
+                    className="rounded-full cursor-pointer text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive-hover p-1.25 transition-all"
                 >
                     <X className="size-4.5" strokeWidth={2.5} />
                 </div>
@@ -204,7 +204,7 @@ export function BudgetCategoryForm({
                 {/* Confirm Button */}
                 <div
                     onClick={handleSubmit}
-                    className={`rounded-full cursor-not-allowed text-pill-blue bg-muted ${!newCategory.name.trim() && "opacity-50"} ${newCategory.name.trim() && "cursor-pointer hover:text-primary-foreground hover:bg-primary"} p-1.25 transition-all`}
+                    className={`rounded-full cursor-not-allowed text-action-blue bg-muted ${!newCategory.name.trim() && "opacity-50"} ${newCategory.name.trim() && "cursor-pointer hover:text-primary-foreground hover:bg-primary"} p-1.25 transition-all`}
                 >
                     {!isSubmitting ? <Plus className="size-4.5" strokeWidth={2.75} /> : <Loader2 className="size-4.5 animate-spin" strokeWidth={2.75} />}
                 </div>

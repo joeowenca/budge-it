@@ -134,7 +134,7 @@ export default function SignInPage() {
           </Form>
           <div className="mt-4 text-center text-sm">
             Don't have an account?{" "}
-            <Link href="/sign-up" className="text-pill-blue hover:underline">
+            <Link href="/sign-up" className="text-action-blue hover:underline">
               Sign Up
             </Link>
           </div>

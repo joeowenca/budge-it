@@ -468,12 +468,12 @@ export function FrequencyDialog({
 
                         <div className="grid grid-cols-2 pt-1">
                            <div className={`text-center text-sm font-medium transition-colors ${
-                             field.value === 'this' ? "text-pill-blue" : "text-muted-foreground"
+                             field.value === 'this' ? "text-action-blue" : "text-muted-foreground"
                            }`}>
                               {option1.dateLabel}
                            </div>
                            <div className={`text-center text-sm font-medium transition-colors ${
-                             field.value === 'next' ? "text-pill-blue" : "text-muted-foreground"
+                             field.value === 'next' ? "text-action-blue" : "text-muted-foreground"
                            }`}>
                               {option2.dateLabel}
                            </div>
@@ -565,7 +565,7 @@ export function FrequencyDialog({
                 variant="ghost"
                 size="icon-lg"
                 onClick={() => onOpenChange(false)}
-                className="p-1.5 mr-2 text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive rounded-full transition-all cursor-pointer"
+                className="p-1.5 mr-2 text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive-hover rounded-full transition-all cursor-pointer"
               >
                 <XIcon className="size-7" strokeWidth={2.75} />
               </Button>

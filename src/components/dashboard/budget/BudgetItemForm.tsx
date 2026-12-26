@@ -84,7 +84,7 @@ export function BudgetItemForm({
             className="font-medium max-w-48 h-7 px-2 text-sm border-1 focus-visible:ring-0"
           />
           <div 
-            className={`p-1.25 hover:text-primary-foreground hover:bg-primary bg-muted ${isFrequencyModified ? "text-pill-blue" : "text-muted-foreground"} ${isFrequencyDialogOpen && "text-primary-foreground bg-primary"} rounded-full cursor-pointer transition-all flex-shrink-0`}
+            className={`p-1.25 hover:text-primary-foreground hover:bg-primary bg-muted ${isFrequencyModified ? "text-action-blue" : "text-muted-foreground"} ${isFrequencyDialogOpen && "text-primary-foreground bg-primary"} rounded-full cursor-pointer transition-all flex-shrink-0`}
             onClick={() => setIsFrequencyDialogOpen(true)}
           >
             <Calendar className="size-4.5" strokeWidth={2} />
@@ -92,20 +92,20 @@ export function BudgetItemForm({
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1">
-            <p className="text-warning">$</p>
+            <p className="text-pill-yellow">$</p>
             <Input
             type="text"
             value={budgetItem.amount}
             onChange={handleAmountChange}
             placeholder={amountPlaceholder}
-            className="font-medium w-20 h-7 px-1.5 py-1 text-warning placeholder:text-warning/60 bg-warning/15 dark:bg-warning/20 border-warning/20 hover:border-warning tracking-wider text-sm"
+            className="font-medium w-20 h-7 px-1.5 py-1 text-pill-yellow placeholder:text-pill-yellow/60 bg-pill-yellow-bg/15 dark:bg-pill-yellow-bg/20 border-pill-yellow-bg/20 hover:border-pill-yellow-border! focus-visible:border-pill-yellow-border! focus-visible:ring-0 tracking-wider text-sm"
           />
           </div>
           {isAddMode ? (
             <button
               onClick={handleAdd}
               disabled={!budgetItem.name || !budgetItem.amount}
-              className="p-1.25 text-pill-blue bg-muted hover:text-primary-foreground hover:bg-primary disabled:text-pill-blue disabled:bg-muted rounded-full transition-all cursor-pointer flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-1.25 text-action-blue bg-muted hover:text-primary-foreground hover:bg-primary disabled:text-action-blue disabled:bg-muted rounded-full transition-all cursor-pointer flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label={`Add ${type}`}
             >
               <Plus className="size-4.5" strokeWidth={2.75} />
@@ -114,7 +114,7 @@ export function BudgetItemForm({
             onArchive && (
               <button
                 onClick={onArchive}
-                className="p-1.25 text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive rounded-full transition-all cursor-pointer flex-shrink-0"
+                className="p-1.25 text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive-hover rounded-full transition-all cursor-pointer flex-shrink-0"
                 aria-label="Archive item"
               >
                 <Trash2 className="size-4.5" strokeWidth={2} />

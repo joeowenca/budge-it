@@ -490,7 +490,7 @@ export function BudgetCategory({
       {/* Category Header - Clickable */}
       <div className="flex items-center justify-between m-0 h-7">
         <div 
-          className={`flex items-center gap-2 pr-2 transition-all relative ${!isEditing && "hover:text-pill-blue"} ${isEditing ? "cursor-default" : "cursor-pointer"} select-none`}
+          className={`flex items-center gap-2 pr-2 transition-all relative ${!isEditing && "hover:text-primary"} ${isEditing ? "cursor-default" : "cursor-pointer"} select-none`}
           onClick={toggleIsExpanded}
         >
           
@@ -508,7 +508,7 @@ export function BudgetCategory({
                 dragHandleProps={isEditing ? { ...attributes, ...listeners } : undefined}
               />
               <div 
-                className="text-sm text-destructive p-1.25 bg-muted hover:text-destructive-foreground hover:bg-destructive rounded-full transition-all cursor-pointer"
+                className="text-sm text-destructive p-1.25 bg-muted hover:text-destructive-foreground hover:bg-destructive-hover rounded-full transition-all cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowArchiveDialog(true);
@@ -658,7 +658,7 @@ export function BudgetCategory({
         <DialogContent showCloseButton={false} className="sm:max-w-xs max-w-xs min-w-0 gap-2">
           <DialogHeader>
             <div className="flex justify-center">
-              <div className="p-2 rounded-full bg-warning/15">
+              <div className="p-2 rounded-full bg-warning-bg/15 dark:bg-warning-bg/20">
                 <TriangleAlert className="size-7 text-warning" strokeWidth={2.5} />
               </div>
             </div>
@@ -672,7 +672,7 @@ export function BudgetCategory({
           <DialogFooter className="sm:justify-center justify-center sm:flex-row flex-row gap-2 mt-2">
             <div
               onClick={() => setShowArchiveDialog(false)}
-              className="p-1.5 mr-2 text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive rounded-full transition-all cursor-pointer"
+              className="p-1.5 mr-2 text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive-hover rounded-full transition-all cursor-pointer"
             >
               <XIcon className="size-7" strokeWidth={2.75} />
             </div>
@@ -691,7 +691,7 @@ export function BudgetCategory({
         <DialogContent showCloseButton={false} className="sm:max-w-xs max-w-xs min-w-0 gap-2">
           <DialogHeader>
             <div className="flex justify-center">
-              <div className="p-2 rounded-full bg-warning/15">
+              <div className="p-2 rounded-full bg-warning-bg/15 dark:bg-warning-bg/20">
                 <TriangleAlert className="size-7 text-warning" strokeWidth={2.5} />
               </div>
             </div>
@@ -704,7 +704,7 @@ export function BudgetCategory({
                 <i>Tip: You need to press</i>
                 <span className="flex">
                   <span
-                    className="p-1.25 mr-2 flex-1 text-pill-blue bg-muted rounded-full flex-shrink-0"
+                    className="p-1.25 mr-2 flex-1 text-action-blue bg-muted rounded-full flex-shrink-0"
                   >
                     <Plus className="size-4.5" strokeWidth={2.75} />
                   </span>
@@ -720,7 +720,7 @@ export function BudgetCategory({
             {/* Red X: No, I don't want to finish it. Discard and Save. */}
             <div
               onClick={handleDiscardAndSave}
-              className="p-1.5 mr-2 text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive rounded-full transition-all cursor-pointer"
+              className="p-1.5 mr-2 text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive-hover rounded-full transition-all cursor-pointer"
             >
               <XIcon className="size-7" strokeWidth={2.75} />
             </div>

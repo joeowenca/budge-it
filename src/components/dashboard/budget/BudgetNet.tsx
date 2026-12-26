@@ -43,7 +43,7 @@ export function BudgetNet({
         className="flex items-center justify-between m-0 h-7 group"
       >
         <div 
-            className="flex items-center gap-2 pr-2 transition-all cursor-pointer select-none hover:text-pill-blue"
+            className="flex items-center gap-2 pr-2 transition-all cursor-pointer select-none hover:text-action-blue"
             onClick={() => setIsExpanded(!isExpanded)}
         >
           <span className="font-semibold truncate">

@@ -28,10 +28,10 @@ const TabsTrigger = React.forwardRef<
 >(({ className, value, ...props }, ref) => {
   // Map tab values to colors
   const valueColorMap: Record<string, string> = {
-    income: "text-muted-foreground hover:bg-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground",
-    expense: "text-muted-foreground hover:bg-destructive data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground",
-    savings: "text-muted-foreground hover:bg-success data-[state=active]:bg-success data-[state=active]:text-success-foreground",
-    default: "text-muted-foreground hover:bg-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground",
+    income: "text-muted-foreground hover:bg-primary hover:text-primary-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground",
+    expense: "text-muted-foreground hover:bg-destructive-hover hover:text-destructive-foreground data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground",
+    savings: "text-muted-foreground hover:bg-success hover:text-success-foreground data-[state=active]:bg-success data-[state=active]:text-success-foreground",
+    default: "text-muted-foreground hover:bg-primary hover:text-primary-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground",
   };
 
   // Pick the classes for this value, fallback to 'default'

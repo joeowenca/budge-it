@@ -17,7 +17,7 @@ export default function Navbar() {
         <Link href="/" className="font-black text-4xl tracking-tight text-primary">
           Budge-it!
         </Link>
-        <div className="bg-success/10 dark:bg-success/15 text-success text-xs px-3 py-1 rounded-full">
+        <div className="bg-pill-green-bg/10 dark:bg-success/15 text-pill-green text-xs px-3 py-1 rounded-full">
           Alpha Build
         </div>
       </div>

@@ -25,12 +25,13 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-overlay: var(--overlay);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-bg: var(--warning-bg);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -39,10 +40,12 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-action-blue: var(--action-blue-text);
   --color-pill-blue: var(--pill-blue-text);
   --color-pill-green: var(--pill-green-text);
   --color-pill-red: var(--pill-red-text);
   --color-pill-yellow: var(--pill-yellow-text);
+  --color-pill-yellow-border: var(--pill-yellow-border);
   --color-pill-gray: var(--pill-gray-text);
   --color-pill-blue-bg: var(--pill-blue-bg);
   --color-pill-green-bg: var(--pill-green-bg);
@@ -67,6 +70,10 @@
   /* Brand blue (light mode). Tweak here to change every primary-tinted item
      (logo, hovers, etc.) — dark mode equivalent lives in .dark below. */
   --primary: oklch(0.546 0.245 262.881);
+  /* Action blue (light mode). Independent knob for button text, link
+     text, and + icon buttons (text-action-blue utility). Separate from
+     the amount pill colours so it can be tuned on its own. */
+  --action-blue-text: oklch(0.546 0.245 262.881);
   /* Amount pill colours (light mode). Each pill colour has a text
      variable (--pill-x-text -> text-pill-x utilities) and a background
      variable (--pill-x-bg -> bg-pill-x-bg utilities). AmountPill.tsx
@@ -80,6 +87,10 @@
   --pill-red-bg: oklch(0.637 0.237 25.331);
   --pill-yellow-text: oklch(0.476 0.114 61.907);
   --pill-yellow-bg: oklch(0.795 0.184 86.047);
+  /* Yellow input border: mirrors the pill-yellow text colour so the
+     hover/focus border matches the amount text in both modes. Override
+     here only if you ever want the border to differ from the text. */
+  --pill-yellow-border: var(--pill-yellow-text);
   --pill-gray-text: oklch(0.278 0.033 256.848);
   --pill-gray-bg: oklch(0.446 0.03 256.802);
   --background: oklch(1 0 0);
@@ -96,15 +107,23 @@
   --accent: oklch(0.95 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  /* Destructive hover (light mode). Own knob so the hover state can be
+     tuned independently of the base --destructive fill (hover:bg-destructive-hover).
+     In light mode hover typically goes a shade darker; in dark mode it goes
+     lighter (see .dark below). */
+  --destructive-hover: oklch(0.52 0.245 27.325);
   /* Semantic status colours (light mode). One knob per meaning: every
      red/green/yellow accent in the app rides on these via utilities like
      text-destructive, text-success, bg-warning/15. The *-foreground
-     tokens are the text colour used on solid destructive/success/warning
+     tokens are the text colour used on solid destructive/success
      fills (e.g. active tabs, hover states on icon buttons). */
   --success: oklch(0.627 0.194 149.214);
   --success-foreground: oklch(1 0 0);
   --warning: oklch(0.476 0.114 61.907);
-  --warning-foreground: oklch(1 0 0);
+  /* Warning bg (light mode): companion knob to --warning for tinted
+     warning backgrounds (bg-warning-bg/15 etc.), mirroring the pill
+     text/bg pair. Tweak here to restyle warning tints in light mode. */
+  --warning-bg: oklch(0.795 0.184 86.047);
   --destructive-foreground: oklch(1 0 0);
   /* Modal scrim (dialog/sheet overlays). Pure black base; components
      apply opacity modifiers (bg-overlay/50 dark:bg-overlay/80). */
@@ -136,20 +155,27 @@
   --popover-foreground: oklch(0.985 0 0);
   /* Brand blue (dark mode): same hue/chroma as light mode, a pinch darker.
      Tweak here to change every primary-tinted item in dark mode. */
-  --primary: oklch(42.4% 0.199 265.638);
+  --primary: oklch(48.8% 0.243 264.376);
+  /* Action blue (dark mode): lighter variant so button/link text pops
+     on dark backgrounds. Tweak here to restyle all action-blue items
+     in dark mode. */
+  --action-blue-text: oklch(70.7% 0.165 254.624);
   /* Amount pill colours (dark mode): lighter text variants so pills
      pop on dark backgrounds. Tweak here to restyle every pill in dark mode. */
-  --pill-blue-text: oklch(0.7 0.18 262.881);
+  --pill-blue-text: oklch(80.9% 0.105 251.813);
   --pill-blue-bg: oklch(0.7 0.18 262.881);
-  --pill-green-text: oklch(0.792 0.209 151.711);
+  --pill-green-text: oklch(87.1% 0.15 154.449);
   --pill-green-bg: oklch(0.723 0.219 149.579);
-  --pill-red-text: oklch(0.704 0.191 22.216);
+  --pill-red-text: oklch(80.8% 0.114 19.571);
   --pill-red-bg: oklch(0.637 0.237 25.331);
-  --pill-yellow-text: oklch(0.905 0.182 98.111);
+  --pill-yellow-text: oklch(92.4% 0.12 95.746);
   --pill-yellow-bg: oklch(0.795 0.184 86.047);
   --pill-gray-text: oklch(0.872 0.01 258.338);
   --pill-gray-bg: oklch(0.551 0.027 264.364);
-  --primary-foreground: oklch(0.205 0 0);
+  /* White text on primary/blue fills in dark mode (matches light mode).
+     The shadcn default (near-black) reads as dark-on-blue, which is wrong
+     for the brand blue used on buttons and active tabs. */
+  --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -157,11 +183,18 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  /* Destructive hover (dark mode): lighter than the base fill so the
+     hover brightens, mirroring how destructive/90 behaves in light mode.
+     Tweak here to control destructive button hovers in dark mode only. */
+  --destructive-hover: oklch(63.7% 0.237 25.331);
   /* Semantic status colours (dark mode). The *-foreground tokens stay
      white from :root — solid destructive/success fills keep white text
      in both modes. */
   --success: oklch(0.723 0.219 149.579);
   --warning: oklch(0.905 0.182 98.111);
+  /* Warning bg (dark mode): companion knob to --warning. Tweak here to
+     restyle warning tints in dark mode. */
+  --warning-bg: oklch(0.795 0.184 86.047);
   --overlay: oklch(0 0 0);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
