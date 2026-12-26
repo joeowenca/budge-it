@@ -68,11 +68,17 @@ export function BudgetCategory({
     transform,
     transition,
     isDragging,
+    isSorting,
   } = useSortable({ id: category.id.toString() });
 
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition,
+    // dnd-kit's `transition` is an inline style that replaces this element's
+    // ENTIRE transition property, which would clobber the global theme-swap
+    // color transitions defined in globals.css (`* { transition-property: ... }`).
+    // It's only needed while a drag is actually in progress, so when idle we
+    // leave it unset and let the global rule apply.
+    transition: isSorting ? transition : undefined,
     opacity: isDragging ? 0.5 : 1
   };
 
