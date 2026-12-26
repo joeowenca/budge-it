@@ -508,7 +508,7 @@ export function BudgetCategory({
                 dragHandleProps={isEditing ? { ...attributes, ...listeners } : undefined}
               />
               <div 
-                className="text-sm text-red-600 p-1.25 bg-muted hover:text-white hover:bg-red-500 rounded-full transition-all cursor-pointer"
+                className="text-sm text-destructive p-1.25 bg-muted hover:text-destructive-foreground hover:bg-destructive rounded-full transition-all cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowArchiveDialog(true);
@@ -534,7 +534,7 @@ export function BudgetCategory({
                 e.stopPropagation();
                 toggleIsEditing();
               }}
-              className={`p-1.5 bg-muted rounded-full transition-all ${isEmpty ? "text-muted-foreground cursor-not-allowed opacity-50" : "hover:text-white hover:bg-primary cursor-pointer"} absolute right-0`}
+              className={`p-1.5 bg-muted rounded-full transition-all ${isEmpty ? "text-muted-foreground cursor-not-allowed opacity-50" : "hover:text-primary-foreground hover:bg-primary cursor-pointer"} absolute right-0`}
               aria-label="Edit category"
             >
               <Pencil className="size-4" strokeWidth={2.25} />
@@ -547,7 +547,7 @@ export function BudgetCategory({
                   e.stopPropagation();
                   toggleIsEditing();
                 }}
-                className={`p-1.25 bg-muted text-muted-foreground rounded-full transition-all ${canUndo ? "cursor-pointer hover:text-white hover:bg-primary" : "hidden"}`}
+                className={`p-1.25 bg-muted text-muted-foreground rounded-full transition-all ${canUndo ? "cursor-pointer hover:text-primary-foreground hover:bg-primary" : "hidden"}`}
                 aria-label="Cancel editing"
               >
                 <Undo className="size-4.5" strokeWidth={2.5} />
@@ -557,7 +557,7 @@ export function BudgetCategory({
                   e.stopPropagation();
                   handleSave();
                 }}
-                className={`p-1.25 bg-muted rounded-full transition-all ${isEmpty ? "cursor-not-allowed text-muted-foreground opacity-50" : "cursor-pointer text-green-600 hover:text-white hover:bg-green-500"}`}
+                className={`p-1.25 bg-muted rounded-full transition-all ${isEmpty ? "cursor-not-allowed text-muted-foreground opacity-50" : "cursor-pointer text-success hover:text-success-foreground hover:bg-success"}`}
                 aria-label="Save changes"
               >
                 <CheckIcon className="size-4.5" strokeWidth={3} />
@@ -658,8 +658,8 @@ export function BudgetCategory({
         <DialogContent showCloseButton={false} className="sm:max-w-xs max-w-xs min-w-0 gap-2">
           <DialogHeader>
             <div className="flex justify-center">
-              <div className="p-2 rounded-full bg-yellow-100">
-                <TriangleAlert className="size-7 text-yellow-600" strokeWidth={2.5} />
+              <div className="p-2 rounded-full bg-warning/15">
+                <TriangleAlert className="size-7 text-warning" strokeWidth={2.5} />
               </div>
             </div>
             <DialogTitle className="text-center text-xl">Are you sure?</DialogTitle>
@@ -672,13 +672,13 @@ export function BudgetCategory({
           <DialogFooter className="sm:justify-center justify-center sm:flex-row flex-row gap-2 mt-2">
             <div
               onClick={() => setShowArchiveDialog(false)}
-              className="p-1.5 mr-2 text-red-500 bg-muted hover:text-white hover:bg-red-500 rounded-full transition-all cursor-pointer"
+              className="p-1.5 mr-2 text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive rounded-full transition-all cursor-pointer"
             >
               <XIcon className="size-7" strokeWidth={2.75} />
             </div>
             <div
               onClick={handleArchiveCategory}
-              className="p-1.5 text-green-500 bg-muted hover:text-white hover:bg-green-500 rounded-full transition-all cursor-pointer"
+              className="p-1.5 text-success bg-muted hover:text-success-foreground hover:bg-success rounded-full transition-all cursor-pointer"
             >
               <CheckIcon className="size-7" strokeWidth={3} />
             </div>
@@ -691,8 +691,8 @@ export function BudgetCategory({
         <DialogContent showCloseButton={false} className="sm:max-w-xs max-w-xs min-w-0 gap-2">
           <DialogHeader>
             <div className="flex justify-center">
-              <div className="p-2 rounded-full bg-yellow-100">
-                <TriangleAlert className="size-7 text-yellow-600" strokeWidth={2.5} />
+              <div className="p-2 rounded-full bg-warning/15">
+                <TriangleAlert className="size-7 text-warning" strokeWidth={2.5} />
               </div>
             </div>
             <DialogTitle className="text-center text-xl">Unfinished item</DialogTitle>
@@ -720,14 +720,14 @@ export function BudgetCategory({
             {/* Red X: No, I don't want to finish it. Discard and Save. */}
             <div
               onClick={handleDiscardAndSave}
-              className="p-1.5 mr-2 text-red-500 bg-muted hover:text-white hover:bg-red-500 rounded-full transition-all cursor-pointer"
+              className="p-1.5 mr-2 text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive rounded-full transition-all cursor-pointer"
             >
               <XIcon className="size-7" strokeWidth={2.75} />
             </div>
             {/* Green Check: Yes, I want to finish it. Close dialog and stay in edit mode. */}
             <div
               onClick={handleKeepEditing}
-              className="p-1.5 text-green-500 bg-muted hover:text-white hover:bg-green-500 rounded-full transition-all cursor-pointer"
+              className="p-1.5 text-success bg-muted hover:text-success-foreground hover:bg-success rounded-full transition-all cursor-pointer"
             >
               <CheckIcon className="size-7" strokeWidth={3} />
             </div>

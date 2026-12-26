@@ -565,7 +565,7 @@ export function FrequencyDialog({
                 variant="ghost"
                 size="icon-lg"
                 onClick={() => onOpenChange(false)}
-                className="p-1.5 mr-2 text-red-500 bg-muted hover:text-white hover:bg-red-500 rounded-full transition-all cursor-pointer"
+                className="p-1.5 mr-2 text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive rounded-full transition-all cursor-pointer"
               >
                 <XIcon className="size-7" strokeWidth={2.75} />
               </Button>
@@ -573,7 +573,7 @@ export function FrequencyDialog({
                 type="submit"
                 variant="ghost"
                 size="icon-lg"
-                className="p-1.5 text-green-500 bg-muted hover:text-white hover:bg-green-500 rounded-full transition-all cursor-pointer"
+                className="p-1.5 text-success bg-muted hover:text-success-foreground hover:bg-success rounded-full transition-all cursor-pointer"
               >
                 <CheckIcon className="size-7" strokeWidth={3} />
               </Button>

@@ -7,7 +7,7 @@ export default async function Home() {
   if (!user) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center p-24">
-        <div className="text-red-500">
+        <div className="text-destructive">
           Not logged in or database error.
         </div>
       </main>

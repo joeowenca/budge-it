@@ -187,7 +187,7 @@ export function BudgetCategoryForm({
                         closeForm();
                     }
                 }}
-                className={`font-semibold h-9 pl-2 w-36 ${errorMessage ? "border-red-500 focus-visible:ring-red-500 pr-8" : ""}`}
+                className={`font-semibold h-9 pl-2 w-36 ${errorMessage ? "border-destructive focus-visible:ring-destructive pr-8" : ""}`}
                 autoFocus
             />
 
@@ -196,7 +196,7 @@ export function BudgetCategoryForm({
                 {/* Cancel Button */}
                 <div
                     onClick={closeForm}
-                    className="rounded-full cursor-pointer text-red-600 bg-muted hover:text-white hover:bg-red-500 p-1.25 transition-all"
+                    className="rounded-full cursor-pointer text-destructive bg-muted hover:text-destructive-foreground hover:bg-destructive p-1.25 transition-all"
                 >
                     <X className="size-4.5" strokeWidth={2.5} />
                 </div>
@@ -204,13 +204,13 @@ export function BudgetCategoryForm({
                 {/* Confirm Button */}
                 <div
                     onClick={handleSubmit}
-                    className={`rounded-full cursor-not-allowed text-pill-blue bg-muted ${!newCategory.name.trim() && "opacity-50"} ${newCategory.name.trim() && "cursor-pointer hover:text-white hover:bg-primary"} p-1.25 transition-all`}
+                    className={`rounded-full cursor-not-allowed text-pill-blue bg-muted ${!newCategory.name.trim() && "opacity-50"} ${newCategory.name.trim() && "cursor-pointer hover:text-primary-foreground hover:bg-primary"} p-1.25 transition-all`}
                 >
                     {!isSubmitting ? <Plus className="size-4.5" strokeWidth={2.75} /> : <Loader2 className="size-4.5 animate-spin" strokeWidth={2.75} />}
                 </div>
             </div>
             {errorMessage && (
-                <p className="text-xs text-red-500 font-medium absolute top-10 left-11">
+                <p className="text-xs text-destructive font-medium absolute top-10 left-11">
                     {errorMessage}
                 </p>
             )}

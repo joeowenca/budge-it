@@ -28,10 +28,10 @@ const TabsTrigger = React.forwardRef<
 >(({ className, value, ...props }, ref) => {
   // Map tab values to colors
   const valueColorMap: Record<string, string> = {
-    income: "text-gray-600 dark:data-[state=inactive]:text-zinc-400 hover:text-white dark:data-[state=inactive]:hover:text-white hover:bg-primary data-[state=active]:bg-primary data-[state=active]:text-white",
-    expense: "text-gray-600 dark:data-[state=inactive]:text-zinc-400 hover:text-white dark:data-[state=inactive]:hover:text-white hover:bg-red-600 data-[state=active]:bg-red-600 data-[state=active]:text-white",
-    savings: "text-gray-600 dark:data-[state=inactive]:text-zinc-400 hover:text-white dark:data-[state=inactive]:hover:text-white hover:bg-green-600 data-[state=active]:bg-green-600 data-[state=active]:text-white",
-    default: "text-gray-600 dark:data-[state=inactive]:text-zinc-400 hover:text-white dark:data-[state=inactive]:hover:text-white hover:bg-primary data-[state=active]:bg-primary data-[state=active]:text-white",
+    income: "text-muted-foreground hover:bg-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground",
+    expense: "text-muted-foreground hover:bg-destructive data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground",
+    savings: "text-muted-foreground hover:bg-success data-[state=active]:bg-success data-[state=active]:text-success-foreground",
+    default: "text-muted-foreground hover:bg-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground",
   };
 
   // Pick the classes for this value, fallback to 'default'

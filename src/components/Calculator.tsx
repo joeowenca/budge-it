@@ -248,7 +248,7 @@ export default function Calculator({ open, onOpenChange }: CalculatorProps) {
               aria-label={key.ariaLabel}
               className={cn(
                 "h-auto w-full aspect-square text-2xl max-sm:text-xl font-semibold",
-                key.op === state.pendingOp && "bg-primary text-white",
+                key.op === state.pendingOp && "bg-primary text-primary-foreground",
                 key.className
               )}
               onClick={key.onPress}
