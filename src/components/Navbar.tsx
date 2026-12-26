@@ -12,17 +12,17 @@ export default function Navbar() {
   const [calcOpen, setCalcOpen] = React.useState(false);
 
   return (
-    <nav className="border-b bg-background h-16 flex items-center lg:px-8 px-6 justify-between">
-      <div className="flex items-center gap-4">
-        <Link href="/" className="font-black text-4xl tracking-tight text-primary">
+    <nav className="border-b bg-background h-16 flex items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+      <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+        <Link href="/" className="font-black text-2xl sm:text-4xl tracking-tight text-primary whitespace-nowrap">
           Budge-it!
         </Link>
-        <div className="bg-pill-green-bg/10 dark:bg-success/15 text-pill-green text-xs px-3 py-1 rounded-full">
+        <div className="bg-pill-green-bg/10 dark:bg-success/15 text-pill-green text-xs px-2 sm:px-3 py-1 rounded-full whitespace-nowrap">
           Alpha Build
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
         <Button
           type="button"
           variant="outline"

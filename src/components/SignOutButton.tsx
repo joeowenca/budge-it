@@ -7,7 +7,7 @@ export default function SignOutButton() {
     <form action={signOut}>
       <button 
         type="submit" 
-        className="text-sm font-medium hover:underline cursor-pointer"
+        className="text-sm font-medium hover:underline cursor-pointer whitespace-nowrap"
       >
         Sign Out
       </button>
