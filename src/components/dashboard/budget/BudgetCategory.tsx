@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Pencil, CheckIcon, X as XIcon, Trash2, Undo, TriangleAlert, Plus } from "lucide-react";
+import { ChevronRight, Pencil, CheckIcon, X as XIcon, Trash2, TriangleAlert, Plus } from "lucide-react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { BudgetItem } from "./BudgetItem";
@@ -547,10 +547,10 @@ export function BudgetCategory({
                   e.stopPropagation();
                   toggleIsEditing();
                 }}
-                className={`p-1.25 bg-muted text-muted-foreground rounded-full transition-all ${canUndo ? "cursor-pointer hover:text-primary-foreground hover:bg-primary" : "hidden"}`}
+                className={`p-1.25 bg-muted text-destructive rounded-full transition-all ${canUndo ? "cursor-pointer hover:text-destructive-foreground hover:bg-destructive-hover" : "hidden"}`}
                 aria-label="Cancel editing"
               >
-                <Undo className="size-4.5" strokeWidth={2.5} />
+                <XIcon className="size-4.5" strokeWidth={2.5} />
               </button>
               <button
                 onClick={(e) => {
