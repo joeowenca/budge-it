@@ -490,7 +490,7 @@ export function BudgetCategory({
       {/* Category Header - Clickable */}
       <div className="flex items-center justify-between m-0 h-7">
         <div 
-          className={`flex items-center gap-2 pr-2 transition-all relative ${!isEditing && "hover:text-primary"} ${isEditing ? "cursor-default" : "cursor-pointer"} select-none`}
+          className={`flex items-center gap-2 pr-2 transition-all relative ${!isEditing && "hover:text-pill-blue"} ${isEditing ? "cursor-default" : "cursor-pointer"} select-none`}
           onClick={toggleIsExpanded}
         >
           
@@ -704,7 +704,7 @@ export function BudgetCategory({
                 <i>Tip: You need to press</i>
                 <span className="flex">
                   <span
-                    className="p-1.25 mr-2 flex-1 text-primary bg-muted rounded-full flex-shrink-0"
+                    className="p-1.25 mr-2 flex-1 text-pill-blue bg-muted rounded-full flex-shrink-0"
                   >
                     <Plus className="size-4.5" strokeWidth={2.75} />
                   </span>

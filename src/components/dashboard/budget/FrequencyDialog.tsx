@@ -468,12 +468,12 @@ export function FrequencyDialog({
 
                         <div className="grid grid-cols-2 pt-1">
                            <div className={`text-center text-sm font-medium transition-colors ${
-                             field.value === 'this' ? "text-primary" : "text-muted-foreground"
+                             field.value === 'this' ? "text-pill-blue" : "text-muted-foreground"
                            }`}>
                               {option1.dateLabel}
                            </div>
                            <div className={`text-center text-sm font-medium transition-colors ${
-                             field.value === 'next' ? "text-primary" : "text-muted-foreground"
+                             field.value === 'next' ? "text-pill-blue" : "text-muted-foreground"
                            }`}>
                               {option2.dateLabel}
                            </div>

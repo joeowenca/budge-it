@@ -204,7 +204,7 @@ export function BudgetCategoryForm({
                 {/* Confirm Button */}
                 <div
                     onClick={handleSubmit}
-                    className={`rounded-full cursor-not-allowed text-primary bg-muted ${!newCategory.name.trim() && "opacity-50"} ${newCategory.name.trim() && "cursor-pointer hover:text-white hover:bg-primary"} p-1.25 transition-all`}
+                    className={`rounded-full cursor-not-allowed text-pill-blue bg-muted ${!newCategory.name.trim() && "opacity-50"} ${newCategory.name.trim() && "cursor-pointer hover:text-white hover:bg-primary"} p-1.25 transition-all`}
                 >
                     {!isSubmitting ? <Plus className="size-4.5" strokeWidth={2.75} /> : <Loader2 className="size-4.5 animate-spin" strokeWidth={2.75} />}
                 </div>

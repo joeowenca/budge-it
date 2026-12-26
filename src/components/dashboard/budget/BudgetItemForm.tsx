@@ -84,7 +84,7 @@ export function BudgetItemForm({
             className="font-medium max-w-48 h-7 px-2 text-sm border-1 focus-visible:ring-0"
           />
           <div 
-            className={`p-1.25 hover:text-white hover:bg-primary bg-muted ${isFrequencyModified ? "text-primary" : "text-muted-foreground"} ${isFrequencyDialogOpen && "text-white bg-primary"} rounded-full cursor-pointer transition-all flex-shrink-0`}
+            className={`p-1.25 hover:text-white hover:bg-primary bg-muted ${isFrequencyModified ? "text-pill-blue" : "text-muted-foreground"} ${isFrequencyDialogOpen && "text-white bg-primary"} rounded-full cursor-pointer transition-all flex-shrink-0`}
             onClick={() => setIsFrequencyDialogOpen(true)}
           >
             <Calendar className="size-4.5" strokeWidth={2} />
@@ -105,7 +105,7 @@ export function BudgetItemForm({
             <button
               onClick={handleAdd}
               disabled={!budgetItem.name || !budgetItem.amount}
-              className="p-1.25 text-primary bg-muted hover:text-white hover:bg-primary disabled:text-primary disabled:bg-muted rounded-full transition-all cursor-pointer flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-1.25 text-pill-blue bg-muted hover:text-white hover:bg-primary disabled:text-pill-blue disabled:bg-muted rounded-full transition-all cursor-pointer flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label={`Add ${type}`}
             >
               <Plus className="size-4.5" strokeWidth={2.75} />
