@@ -1,4 +1,5 @@
 import { BudgetNet } from "./BudgetNet";
+import { UpcomingPayments } from "./UpcomingPayments";
 import BudgetSection from "./BudgetSection";
 import { getBudgetCategories, getBudgetItems } from "@/app/actions/budgetActions";
 import { getFrequencyMultiplier } from "@/lib/utils";
@@ -97,6 +98,24 @@ export default async function Budget() {
   const expensesTotalAmount = calculateTotal(expenseItems);
   const savingsTotalAmount = calculateTotal(savingsItems);
 
+  // The FIRST income item (as displayed in the Income section) defines the
+  // current pay period for the "Upcoming payments" section.
+  let firstIncomeItem: BudgetItem | null = null;
+  for (const category of incomeCategoriesWithBudgetItems) {
+    if (category.isArchived) continue;
+    const categoryItems = category.budgetItems
+      .filter((item: BudgetItem) => !item.isArchived)
+      .sort((a: BudgetItem, b: BudgetItem) => {
+        const orderA = a.sortOrder ?? 0;
+        const orderB = b.sortOrder ?? 0;
+        return orderA !== orderB ? orderA - orderB : a.id - b.id;
+      });
+    if (categoryItems.length > 0) {
+      firstIncomeItem = categoryItems[0];
+      break;
+    }
+  }
+
 
 
   return (
@@ -108,6 +127,10 @@ export default async function Budget() {
               incomeTotal={incomeTotalAmount} 
               expensesTotal={expensesTotalAmount} 
               savingsTotal={savingsTotalAmount} 
+            />
+            <UpcomingPayments
+              firstIncomeItem={firstIncomeItem}
+              paymentItems={[...expenseItems, ...savingsItems]}
             />
             <BudgetSection title="Income" categories={incomeCategoriesWithBudgetItems} budgetType="income" />
             <BudgetSection title="Expenses" categories={expenseCategoriesWithBudgetItems} budgetType="expense" />
