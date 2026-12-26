@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Delete } from "lucide-react";
+import { Check, Copy, Delete } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -133,11 +133,33 @@ interface CalculatorProps {
 
 export default function Calculator({ open, onOpenChange }: CalculatorProps) {
   const [state, dispatch] = React.useReducer(calcReducer, initialState);
+  const [copied, setCopied] = React.useState(false);
+  const copyTimer = React.useRef<number | null>(null);
 
   // Reset the calculator each time the modal is opened.
   React.useEffect(() => {
     if (open) dispatch({ type: "clear" });
+    setCopied(false);
   }, [open]);
+
+  React.useEffect(() => {
+    return () => {
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    };
+  }, []);
+
+  const copyDisplay = async () => {
+    if (state.display === ERROR) return;
+    try {
+      await navigator.clipboard.writeText(state.display);
+    } catch {
+      // Clipboard unavailable (e.g. insecure context); still show feedback-free no-op.
+      return;
+    }
+    setCopied(true);
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopied(false), 1500);
+  };
 
   // Physical keyboard support while the modal is open.
   React.useEffect(() => {
@@ -230,12 +252,29 @@ export default function Calculator({ open, onOpenChange }: CalculatorProps) {
           the on-screen buttons.
         </DialogDescription>
 
-        <div className="rounded-xl bg-muted px-4 py-3 text-right">
-          <div className="text-xs text-muted-foreground tabular-nums truncate">
-            {pendingLabel}
-          </div>
-          <div className="text-3xl font-semibold tabular-nums break-all leading-tight">
-            {state.display}
+        <div className="flex items-center gap-2 rounded-xl bg-muted px-4 py-3">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
+            onClick={copyDisplay}
+            aria-label="Copy result"
+            title="Copy result"
+          >
+            {copied ? (
+              <Check className="size-3.5 text-primary" aria-hidden />
+            ) : (
+              <Copy className="size-3.5" aria-hidden />
+            )}
+          </Button>
+          <div className="flex-1 text-right">
+            <div className="text-xs text-muted-foreground tabular-nums truncate">
+              {pendingLabel}
+            </div>
+            <div className="text-3xl font-semibold tabular-nums break-all leading-tight">
+              {state.display}
+            </div>
           </div>
         </div>
 
