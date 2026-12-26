@@ -40,8 +40,8 @@ export function DateDescription({ item }: DateDescriptionProps) {
         </>
       )}
 
-      {item.frequency === "monthly" && item.dayOfMonth && (
-        <>{getOrdinal(item.dayOfMonth)}</>
+      {item.frequency === "monthly" && (item.dayOfMonth || item.dayOfMonthIsLast) && (
+        <>{item.dayOfMonth ? getOrdinal(item.dayOfMonth) : getOrdinal(getLastDayOfMonth(new Date()))}</>
       )}
     </div>
   );
