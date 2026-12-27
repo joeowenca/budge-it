@@ -213,8 +213,8 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center w-full px-1 py-2">
-        <h3 className="text-xl flex-1 font-bold">{title}</h3>
+      <div className="flex items-center w-full px-1">
+        <h3 className="text-xl flex-1 font-bold pt-2">{title}</h3>
       </div>
       <DndContext
         sensors={sensors}
@@ -224,7 +224,7 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
         onDragCancel={handleDragCancel}
       >
         <SortableContext items={categoryIds} strategy={verticalListSortingStrategy}>
-          <div className="flex flex-col gap-4 mb-4">
+          <div className="flex flex-col gap-3 mb-4">
             {filteredCategories.length === 0 ? (
               <p className="text-sm text-muted-foreground ml-1">No categories yet - add one below!</p>
             ) : (

@@ -122,7 +122,7 @@ export default async function Budget() {
     <div className="h-full flex flex-col">
       <div className="flex-1 min-h-0">
         <div className="h-full lg:overflow-y-auto px-3 sm:px-5 py-5">
-          <div className="space-y-6 mt-4">
+          <div className="space-y-3 mt-4">
             <PeriodBlock
               firstIncomeItem={firstIncomeItem}
               paymentItems={[...expenseItems, ...savingsItems]}

@@ -59,9 +59,9 @@ export function PeriodBlock({ firstIncomeItem, paymentItems }: PeriodBlockProps)
           <ThisNextToggle value={view} onChange={setView} />
         </div>
         {firstIncomeItem && (
-          <div className="flex items-center w-full mt-4">
+          <div className="flex items-center w-full mt-1">
             <p className="text-sm font-medium tracking-wide text-muted-foreground flex-1">
-              Based on <span className="font-bold text-foreground">{firstIncomeItem.name || "No label"}</span>
+              {firstIncomeItem.name || "No label"}
             </p>
             {periodLabel && (
               <p className="text-sm font-medium tracking-wide text-muted-foreground">{periodLabel}</p>
