@@ -9,6 +9,7 @@ import {
   getOrdinal,
   getPayPeriod,
   getOccurrencesInPeriod,
+  type PayPeriod,
 } from "@/lib/utils";
 
 interface UpcomingPaymentRow {
@@ -29,9 +30,14 @@ interface UpcomingPaymentsProps {
    * All expense + savings budget items (archived filtering happens here).
    */
   paymentItems: ReadBudgetItemType[];
+  /**
+   * Optional explicit period to list occurrences for. When omitted, the
+   * current pay period (derived from firstIncomeItem and today) is used.
+   */
+  period?: PayPeriod | null;
 }
 
-export function UpcomingPayments({ firstIncomeItem, paymentItems }: UpcomingPaymentsProps) {
+export function UpcomingPayments({ firstIncomeItem, paymentItems, period }: UpcomingPaymentsProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Normalize to local midnight so date comparisons are day-granular.
@@ -46,7 +52,7 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems }: UpcomingPaym
       return [] as UpcomingPaymentRow[];
     }
 
-    const { start, end } = getPayPeriod(firstIncomeItem, today);
+    const { start, end } = period ?? getPayPeriod(firstIncomeItem, today);
     const collected: UpcomingPaymentRow[] = [];
 
     for (const item of paymentItems) {
@@ -66,7 +72,7 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems }: UpcomingPaym
 
     collected.sort((a, b) => a.date.getTime() - b.date.getTime());
     return collected;
-  }, [firstIncomeItem, paymentItems, today]);
+  }, [firstIncomeItem, paymentItems, today, period]);
 
   const total = rows.reduce((sum, row) => sum + row.amount, 0);
 
