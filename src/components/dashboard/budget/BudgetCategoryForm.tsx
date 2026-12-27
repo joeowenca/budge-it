@@ -19,6 +19,10 @@ type BudgetCategoryFormTypes = {
     onClose: () => void;
     onChange?: (category: CategoryEditValueTypes) => void;
     dragHandleProps?: React.HTMLAttributes<HTMLDivElement>;
+    // Called after the server action succeeds in add mode. The form stays
+    // mounted (spinner visible) until the parent confirms the new category
+    // has rendered from refreshed server data, then closes itself.
+    onCategoryCreated?: (name: string) => void;
 }
 
 export function BudgetCategoryForm({ 
@@ -27,7 +31,8 @@ export function BudgetCategoryForm({
     action, 
     onClose, 
     onChange,
-    dragHandleProps
+    dragHandleProps,
+    onCategoryCreated
 }: BudgetCategoryFormTypes) {
     const router = useRouter();
     const isEditing = action === "edit";
@@ -81,6 +86,9 @@ export function BudgetCategoryForm({
     };
 
     const handleSubmit = async () => {
+        // Guard against double submissions while a create is in flight.
+        if (isSubmitting) return;
+
         setErrorMessage(null);
 
         if (!newCategory.name.trim()) {
@@ -88,6 +96,7 @@ export function BudgetCategoryForm({
         }
 
         setIsSubmitting(true);
+        let createdSuccessfully = false;
 
         try {
             if (budgetType) {
@@ -98,7 +107,11 @@ export function BudgetCategoryForm({
                 });
 
                 if (result.success) {
-                    closeForm();
+                    createdSuccessfully = true;
+                    // Don't tear down the loading state here: notify the parent
+                    // and keep the spinner visible until the new category
+                    // actually renders in the refreshed server props.
+                    onCategoryCreated?.(newCategory.name.trim());
                     router.refresh();
                 } else {
                     console.error("Failed to create category:", result.error);
@@ -109,7 +122,11 @@ export function BudgetCategoryForm({
             console.error("Error creating category:", error);
             setErrorMessage("Something went wrong. Please try again.");
         } finally {
-            setIsSubmitting(false);
+            // On success we intentionally stay in the loading state; the form
+            // unmounts once the parent sees the new category in its props.
+            if (!createdSuccessfully) {
+                setIsSubmitting(false);
+            }
         }
     };
 
@@ -133,6 +150,7 @@ export function BudgetCategoryForm({
                         type="button"
                         variant="outline"
                         size="icon"
+                        disabled={isSubmitting}
                         className={`text-xl ${showEmojiPicker && "border-primary bg-muted"}`}
                     >
                         {newCategory.emoji}
@@ -188,6 +206,7 @@ export function BudgetCategoryForm({
                     }
                 }}
                 className={`font-semibold h-9 pl-2 w-36 ${errorMessage ? "border-destructive focus-visible:ring-destructive pr-8" : ""}`}
+                disabled={isSubmitting}
                 autoFocus
             />
 

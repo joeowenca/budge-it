@@ -55,6 +55,11 @@ interface BudgetSectionProps {
 
 export default function BudgetSection({ title, categories, budgetType }: BudgetSectionProps) {
   const [isAdding, setIsAdding] = useState(false);
+  // Name of the category most recently created on the server. The add form
+  // stays mounted (spinner visible) until this category shows up in the
+  // refreshed server props, so the loading state never disappears into a gap
+  // before the new category renders. See the render-phase adjustment below.
+  const [pendingNewCategoryName, setPendingNewCategoryName] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   // Optimistic category order: set synchronously on drop so the UI reorders
   // instantly instead of waiting for the server round-trip + router.refresh().
@@ -74,8 +79,36 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
     })
   );
 
-  const toggleIsAdding = () => {
-    setIsAdding(!isAdding);
+  // Opening the form always starts a fresh attempt and clears any stale
+  // pending-create tracking from a previous add.
+  const openAddForm = () => {
+    setPendingNewCategoryName(null);
+    setIsAdding(true);
+  };
+
+  // Cancel path (X / Escape) from the add form: drop any pending-create
+  // tracking so a late refresh can't close a freshly reopened form.
+  const cancelAdding = () => {
+    setPendingNewCategoryName(null);
+    setIsAdding(false);
+  };
+
+  const handleCategoryCreated = (name: string) => {
+    setPendingNewCategoryName(name);
+  };
+
+  // Once the refreshed server data includes the category we just created,
+  // close the add form so the spinner disappears exactly when the category
+  // renders. This is React's documented "adjusting state when props change"
+  // pattern (setState during render of the same component), not an effect.
+  const pendingCategoryRendered =
+    pendingNewCategoryName !== null &&
+    categories.some(
+      (category) => !category.isArchived && category.name === pendingNewCategoryName
+    );
+  if (pendingCategoryRendered) {
+    setPendingNewCategoryName(null);
+    setIsAdding(false);
   }
 
   const filteredCategories = categories.filter((category) => !category.isArchived);
@@ -276,12 +309,19 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
       </DndContext>
       <div className="flex items-center h-9">
         <div
-          onClick={() => {toggleIsAdding()}}
+          onClick={openAddForm}
           className={`${isAdding && "hidden"} ml-1 text-action-blue rounded-full bg-muted cursor-pointer hover:text-primary-foreground hover:bg-primary transition-all p-1.25`}
         >
             <Plus className="size-4.5" strokeWidth={2.75} />
         </div>
-        {isAdding && (<BudgetCategoryForm budgetType={budgetType} action="add" onClose={(toggleIsAdding)} />)}
+        {isAdding && (
+          <BudgetCategoryForm
+            budgetType={budgetType}
+            action="add"
+            onClose={cancelAdding}
+            onCategoryCreated={handleCategoryCreated}
+          />
+        )}
       </div>
     </div>
   );
