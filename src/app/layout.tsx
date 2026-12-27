@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import ThemeSync from "@/components/ThemeSync";
+import { InlineScript } from "@/components/InlineScript";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -17,14 +19,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} h-screen flex flex-col overflow-hidden`}>
+      <head>
         {/* Apply saved (or system) theme before paint to avoid a flash of the wrong theme. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`,
-          }}
+        <InlineScript
+          html={`(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}})()`}
         />
+      </head>
+      <body className={`${inter.className} h-screen flex flex-col overflow-hidden`}>
         <Navbar />
+        {/* Pushes the logged-in user's DB theme into the browser on login. */}
+        <ThemeSync />
         <main className="flex-1 overflow-hidden bg-background">
             {children}
         </main>

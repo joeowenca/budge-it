@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { updateTheme } from "@/app/actions/theme";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,21 @@ function subscribe(callback: () => void) {
 
 export default function ThemeToggle() {
   const isDark = useSyncExternalStore(subscribe, getSnapshot, () => false);
+
+  // In development, React's Strict Mode remount resets <html> to only the
+  // attributes JSX manages, dropping the class the inline script set. Re-apply
+  // the stored theme before paint; this is a no-op in production.
+  useLayoutEffect(() => {
+    try {
+      const t = localStorage.getItem(THEME_KEY);
+      const dark =
+        t === "dark" ||
+        (!t && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", dark);
+    } catch {
+      // localStorage unavailable — keep whatever the server rendered.
+    }
+  }, []);
 
   const toggle = () => {
     const next = !isDark;
