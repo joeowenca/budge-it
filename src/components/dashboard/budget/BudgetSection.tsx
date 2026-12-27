@@ -69,6 +69,13 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
   const [categoryStates, setCategoryStates] = useState<
     Record<string, { isExpanded: boolean; isEditing: boolean }>
   >({});
+  // Fingerprint of each category's server data at the moment a save started,
+  // keyed by category id. When the fingerprint changes (or the category
+  // disappears), the saved data has landed in the refreshed props and the
+  // category's edit mode can close. See the render-phase adjustment below.
+  const [pendingSaveFingerprints, setPendingSaveFingerprints] = useState<
+    Record<string, string>
+  >({});
 
   const router = useRouter();
 
@@ -97,6 +104,40 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
     setPendingNewCategoryName(name);
   };
 
+  // Stable fingerprint of a category's server data, used to detect when a
+  // pending save has landed. Every real save changes it (no-op edits are
+  // short-circuited by the child's hasAnyEdits before any action fires).
+  const categoryFingerprint = (category: CategoryWithBudgetItems) =>
+    JSON.stringify([
+      category.name,
+      category.emoji,
+      category.budgetItems
+        .slice()
+        .sort((a, b) => a.id - b.id)
+        .map((item) => [item.id, item.name, item.amount, item.frequency, item.isArchived]),
+    ]);
+
+  // inFlight=true: a save started for this category - record its fingerprint.
+  // inFlight=false: the save failed (or was abandoned) - drop the marker so a
+  // late refresh can't be mistaken for it landing.
+  const handleSaveInFlightChange = (categoryId: string, inFlight: boolean) => {
+    if (inFlight) {
+      const category = categories.find((c) => c.id.toString() === categoryId);
+      if (!category) return;
+      setPendingSaveFingerprints((prev) => ({
+        ...prev,
+        [categoryId]: categoryFingerprint(category),
+      }));
+    } else {
+      setPendingSaveFingerprints((prev) => {
+        if (!(categoryId in prev)) return prev;
+        const next = { ...prev };
+        delete next[categoryId];
+        return next;
+      });
+    }
+  };
+
   // Once the refreshed server data includes the category we just created,
   // close the add form so the spinner disappears exactly when the category
   // renders. This is React's documented "adjusting state when props change"
@@ -112,6 +153,41 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
   }
 
   const filteredCategories = categories.filter((category) => !category.isArchived);
+
+  // Close edit mode for categories whose pending save has landed: if a
+  // category with a pending fingerprint has different server data now (or is
+  // gone entirely), the update is visible. Same "adjusting state when props
+  // change" render-phase pattern as pendingNewCategoryName above - detection
+  // lives here because this component owns categoryStates and the categories
+  // prop. Never call a child's setState during render; the child clears its
+  // own isSaving via its [isEditing] effect when the prop flips.
+  if (Object.keys(pendingSaveFingerprints).length > 0) {
+    const completedSaveIds: string[] = [];
+    for (const [id, fingerprint] of Object.entries(pendingSaveFingerprints)) {
+      const category = filteredCategories.find((c) => c.id.toString() === id);
+      if (!category || categoryFingerprint(category) !== fingerprint) {
+        completedSaveIds.push(id);
+      }
+    }
+    if (completedSaveIds.length > 0) {
+      setPendingSaveFingerprints((prev) => {
+        const next = { ...prev };
+        for (const id of completedSaveIds) delete next[id];
+        return next;
+      });
+      setCategoryStates((prev) => {
+        const next = { ...prev };
+        for (const id of completedSaveIds) {
+          next[id] = {
+            ...(next[id] ?? { isExpanded: false, isEditing: false }),
+            isEditing: false,
+          };
+        }
+        return next;
+      });
+    }
+  }
+
   const serverIds = filteredCategories.map((cat) => cat.id.toString());
   const serverOrderKey = serverIds.join(",");
 
@@ -283,6 +359,7 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
                     isEditing={currentState.isEditing}
                     onToggleExpand={() => setCategoryState(category.id.toString(), { isExpanded: !currentState.isExpanded })}
                     onSetEditing={(value) => setCategoryState(category.id.toString(), { isEditing: value })}
+                    onSaveInFlightChange={(inFlight) => handleSaveInFlightChange(category.id.toString(), inFlight)}
                   />
                 );
               })
@@ -301,6 +378,7 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
                 isEditing={activeState.isEditing}
                 onToggleExpand={() => {}}
                 onSetEditing={() => {}}
+                onSaveInFlightChange={() => {}}
               />
             </div>
           ) : null}

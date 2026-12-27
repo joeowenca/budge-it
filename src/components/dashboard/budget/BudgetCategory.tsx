@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Pencil, CheckIcon, X as XIcon, Trash2, TriangleAlert, Plus } from "lucide-react";
+import { ChevronRight, Pencil, CheckIcon, X as XIcon, Trash2, TriangleAlert, Plus, Loader2 } from "lucide-react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { BudgetItem } from "./BudgetItem";
@@ -48,6 +48,12 @@ interface BudgetCategoryProps {
   isEditing: boolean;
   onToggleExpand: () => void;
   onSetEditing: (isEditing: boolean) => void;
+  // Called when a save starts (inFlight=true) so the parent can fingerprint
+  // the current server data, and when a save fails (inFlight=false) so the
+  // parent can drop its pending marker. On success this is NOT called with
+  // false: the parent closes edit mode when the refreshed server props
+  // reflect the save (see the fingerprint check in BudgetSection).
+  onSaveInFlightChange: (inFlight: boolean) => void;
 }
 
 export function BudgetCategory({
@@ -57,7 +63,8 @@ export function BudgetCategory({
   isExpanded,
   isEditing,
   onToggleExpand,
-  onSetEditing
+  onSetEditing,
+  onSaveInFlightChange
 }: BudgetCategoryProps) {
   const router = useRouter();
   
@@ -122,6 +129,11 @@ export function BudgetCategory({
   
   const [showArchiveDialog, setShowArchiveDialog] = useState(false);
   const [showUnfinishedItemDialog, setShowUnfinishedItemDialog] = useState(false);
+  // Save loading state: kept true after the server actions resolve; the parent
+  // closes edit mode when the refreshed props show the saved data, and the
+  // [isEditing] effect below clears this.
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   
   const [newItems, setNewItems] = useState<CreateItemDraft[]>([]);
   const [newItem, setNewItem] = useState<CreateItemDraft>(defaultItem);
@@ -279,12 +291,21 @@ export function BudgetCategory({
    * This ignores the current 'newItem' input state and only saves 'newItems' list + edits.
    */
   const executeSave = async () => {
+    // Double-submit guard while a save is in flight.
+    if (isSaving) return;
+
     if (isEmpty) return;
 
     if (!hasAnyEdits) {
       closeEditState();
       return;
     }
+
+    setIsSaving(true);
+    setSaveError(null);
+    // Record a fingerprint of the current server data so the parent can tell
+    // when the refreshed props reflect this save.
+    onSaveInFlightChange(true);
 
     const updates = Object.values(itemEditValues).map((item) => {
       const amountInCents = Math.round(parseFloat(item.amount) * 100);
@@ -342,7 +363,9 @@ export function BudgetCategory({
     ]);
 
     if (updateResult.success && createResult.success && categoryResult.success) {
-      closeEditState();
+      // Do NOT close edit mode here. Keep the spinner visible until the parent
+      // detects the saved data in the refreshed server props (fingerprint check
+      // in BudgetSection), so there is no gap of stale view-mode UI.
       router.refresh();
     } else {
       const errorMessage = 
@@ -351,6 +374,11 @@ export function BudgetCategory({
         (categoryResult.success === false && 'error' in categoryResult ? categoryResult.error : undefined) ||
         "Failed to save category";
       console.error("Failed to save category:", errorMessage);
+      setSaveError(errorMessage);
+      setIsSaving(false);
+      // Drop the parent's pending marker so a late refresh can't be mistaken
+      // for this failed save landing.
+      onSaveInFlightChange(false);
     }
   };
 
@@ -477,6 +505,10 @@ export function BudgetCategory({
       setNewItems([]);
       setNewItem(defaultItem);
       setItemEditValues({});
+      // Editing stopped because the save landed (parent closed edit mode)
+      // or the user cancelled - either way the loading state is done.
+      setIsSaving(false);
+      setSaveError(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEditing]);
@@ -534,7 +566,8 @@ export function BudgetCategory({
                 e.stopPropagation();
                 toggleIsEditing();
               }}
-              className={`p-1.5 bg-muted rounded-full transition-all ${isEmpty ? "text-muted-foreground cursor-not-allowed opacity-50" : "hover:text-primary-foreground hover:bg-primary cursor-pointer"} absolute right-0`}
+              disabled={isSaving}
+              className={`p-1.5 bg-muted rounded-full transition-all ${isEmpty || isSaving ? "text-muted-foreground cursor-not-allowed opacity-50" : "hover:text-primary-foreground hover:bg-primary cursor-pointer"} absolute right-0`}
               aria-label="Edit category"
             >
               <Pencil className="size-4" strokeWidth={2.25} />
@@ -557,16 +590,26 @@ export function BudgetCategory({
                   e.stopPropagation();
                   handleSave();
                 }}
-                className={`p-1.25 bg-muted rounded-full transition-all ${isEmpty ? "cursor-not-allowed text-muted-foreground opacity-50" : "cursor-pointer text-success hover:text-success-foreground hover:bg-success"}`}
+                disabled={isSaving}
+                className={`p-1.25 bg-muted rounded-full transition-all ${isSaving ? "cursor-not-allowed text-success" : isEmpty ? "cursor-not-allowed text-muted-foreground opacity-50" : "cursor-pointer text-success hover:text-success-foreground hover:bg-success"}`}
                 aria-label="Save changes"
               >
-                <CheckIcon className="size-4.5" strokeWidth={3} />
+                {isSaving ? (
+                  <Loader2 className="size-4.5 animate-spin text-success" strokeWidth={3} />
+                ) : (
+                  <CheckIcon className="size-4.5" strokeWidth={3} />
+                )}
               </button>
             </div>
           )}
           <AmountPill amount={convertAmountToCurrency(totalAmount)} color={titleColors[title]} className={`${isExpanded && "hidden"}`} />
         </div>
       </div>
+
+      {/* Save error - cleared when editing restarts or the next save begins */}
+      {saveError && (
+        <p className="text-xs font-medium text-destructive">{saveError}</p>
+      )}
 
       {/* Items - Only show when expanded */}
       {isExpanded && (
