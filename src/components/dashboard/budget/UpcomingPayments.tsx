@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronRight, CheckIcon, Calendar } from "lucide-react";
+import { ChevronRight, CheckIcon, XIcon, Calendar } from "lucide-react";
 import { AmountPill } from "@/components/AmountPill";
 import { ReadBudgetItemType } from "@/db/schema";
 import { setPaymentPaid } from "@/app/actions/budgetActions";
@@ -158,19 +158,41 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems, period, paidKe
                 return (
                   <div
                     key={row.key}
-                    className="pl-2 py-1 pb-2 text-sm border-b-1 cursor-pointer select-none transition-colors hover:bg-muted/50"
-                    onClick={() => handleTogglePaid(row)}
-                    title={row.isPaid ? "Tap to mark unpaid" : "Tap to mark paid"}
+                    className="pl-2 py-1 pb-2 text-sm border-b-1 select-none transition-colors"
                   >
                     <div className="flex items-center justify-between">
-                      <div className="flex-1 min-w-0">
-                        <div className="font-medium truncate flex items-center gap-1.5">
-                          {row.isPaid && (
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePaid(row)}
+                        title={row.isPaid ? "Mark unpaid" : "Mark paid"}
+                        aria-label={row.isPaid ? "Mark unpaid" : "Mark paid"}
+                        aria-pressed={row.isPaid}
+                        className={`group mr-3 flex-shrink-0 cursor-pointer p-1.25 rounded-full transition-all ${
+                          row.isPaid
+                            ? "border-transparent bg-muted hover:bg-destructive-hover hover:border-destructive"
+                            : "border-muted-foreground/50 bg-muted hover:bg-success hover:border-success"
+                        }`}
+                      >
+                        {row.isPaid ? (
+                          <>
                             <CheckIcon
-                              className="size-3.5 flex-shrink-0 text-success"
+                              className="size-4.5 text-success group-hover:hidden"
                               strokeWidth={3}
                             />
-                          )}
+                            <XIcon
+                              className="size-4.5 text-destructive-foreground hidden group-hover:block"
+                              strokeWidth={3}
+                            />
+                          </>
+                        ) : (
+                          <CheckIcon
+                            className="size-4.5 text-success-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                            strokeWidth={3}
+                          />
+                        )}
+                      </button>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-medium truncate flex items-center gap-1.5">
                           <span className={row.isPaid ? "line-through opacity-60" : ""}>
                             {row.name}
                           </span>
