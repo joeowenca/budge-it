@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import ThemeSync from "@/components/ThemeSync";
 import { InlineScript } from "@/components/InlineScript";
+import { UpdateFailedToast } from "@/components/UpdateFailedToast";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -29,6 +30,8 @@ export default function RootLayout({
         <Navbar />
         {/* Pushes the logged-in user's DB theme into the browser on login. */}
         <ThemeSync />
+        {/* Bottom-left failure toast for every optimistic/mutation flow (all pages). */}
+        <UpdateFailedToast />
         <main className="flex-1 overflow-hidden bg-background">
             {children}
         </main>

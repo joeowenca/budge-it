@@ -27,6 +27,7 @@ import {
 } from "@dnd-kit/sortable";
 import { useRouter } from "next/navigation";
 import { updateCategorySortOrderBatch } from "@/app/actions/budgetActions";
+import { notifyUpdateFailed } from "@/components/UpdateFailedToast";
 
 // How long to wait after the last drop before persisting the order.
 // Rapid drags within this window collapse into a single network call.
@@ -37,6 +38,7 @@ async function persistCategoryOrder(order: string[]) {
   const result = await updateCategorySortOrderBatch(order);
   if (!result.success) {
     console.error("Failed to save category order:", result.error);
+    notifyUpdateFailed();
   }
   return result;
 }

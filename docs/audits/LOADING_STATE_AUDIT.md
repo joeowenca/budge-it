@@ -104,19 +104,21 @@ lands** (gap). On failure, `console.error` only.
       immediately but keep a per-category "archiving" indicator on the card until it vanishes.
       Decide in the prompt; the Batch 1 fingerprint mechanism works for both.
 
-## Batch 3 — Failure UI wiring (cross-cutting)
+## Batch 3 — Failure UI wiring (cross-cutting) — ✅ Done
 
 `src/components/UpdateFailedToast.tsx` exists (`notifyUpdateFailed()` + bottom-left toast
-"Update failed, reverted change.") but is **never mounted and never called** — leftover from
-the optimistic audit. One prompt:
+"Update failed, reverted change."). Wired up:
 
-- [ ] Mount `<UpdateFailedToast />` once (per `OPTIMISTIC_RENDERING_AUDIT.md` decision #2, in
-      `Budget.tsx` or the dashboard layout).
-- [ ] Call `notifyUpdateFailed()` from failure paths: `executeSave`, `handleArchiveCategory`,
-      `persistCategoryOrder` (BudgetSection), `UpcomingPayments` revert paths, sign-in/sign-up
-      (those currently show inline `serverError` — keep inline **and** add toast, or keep inline
-      only; decide).
-- [ ] Remove/replace remaining `console.error`-only failure paths as they're touched.
+- [x] Mounted `<UpdateFailedToast />` **once in the root layout** (`src/app/layout.tsx`) so it
+      covers the dashboard *and* the sign-in/sign-up pages (mounting it in `Budget.tsx` alone
+      would miss the auth routes).
+- [x] `notifyUpdateFailed()` now accepts an optional custom message (defaults to
+      "Update failed, reverted change."); called from `executeSave`, `handleArchiveCategory`,
+      `persistCategoryOrder` (BudgetSection), both `UpcomingPayments` revert paths.
+- [x] Sign-in/sign-up: kept the inline `serverError` **and** added a toast with an auth-specific
+      message ("Sign in/up failed. Please try again."). Input fields are now also disabled while
+      submitting (submit button already had `isSubmitting` + spinner).
+- [x] Add-category failure keeps its inline error (reference pattern) — no toast added there.
 
 ## Suggested prompt order
 

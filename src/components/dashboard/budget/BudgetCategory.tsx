@@ -9,6 +9,7 @@ import { BudgetItem } from "./BudgetItem";
 import { BudgetItemForm } from "./BudgetItemForm";
 import { AmountPill } from "@/components/AmountPill";
 import { batchUpdateBudgetItems, batchCreateBudgetItems, updateBudgetCategory } from "@/app/actions/budgetActions";
+import { notifyUpdateFailed } from "@/components/UpdateFailedToast";
 import { budgetTypeSchema, ReadBudgetItemType, CreateBudgetItemType } from "@/db/schema";
 import { z } from "zod";
 import {
@@ -388,6 +389,7 @@ export function BudgetCategory({
         (categoryResult.success === false && 'error' in categoryResult ? categoryResult.error : undefined) ||
         "Failed to save category";
       console.error("Failed to save category:", errorMessage);
+      notifyUpdateFailed();
       setSaveError(errorMessage);
       setIsSaving(false);
       // Drop the parent's pending marker so a late refresh can't be mistaken
@@ -506,6 +508,7 @@ export function BudgetCategory({
       router.refresh();
     } else {
       console.error("Failed to archive category:", result.error);
+      notifyUpdateFailed();
       setArchiveError(result.error || "Failed to archive category");
       setIsArchiving(false);
       // Drop the parent's pending marker so a late refresh can't be mistaken

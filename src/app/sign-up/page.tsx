@@ -24,6 +24,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Loader2 } from "lucide-react"
+import { notifyUpdateFailed } from "@/components/UpdateFailedToast"
 
 const emailSchema = z.string().email("Invalid email address")
 
@@ -63,6 +64,7 @@ export default function SignUpPage() {
     if (result?.error) {
       setServerError(result.error)
       form.setError("root", { message: result.error })
+      notifyUpdateFailed("Sign up failed. Please try again.")
     }
   }
 
@@ -97,6 +99,7 @@ export default function SignUpPage() {
                       <Input
                         type="email"
                         placeholder="Enter your email"
+                        disabled={form.formState.isSubmitting}
                         {...field}
                       />
                     </FormControl>
@@ -115,6 +118,7 @@ export default function SignUpPage() {
                       <Input
                         type="password"
                         placeholder="Create a password"
+                        disabled={form.formState.isSubmitting}
                         {...field}
                       />
                     </FormControl>

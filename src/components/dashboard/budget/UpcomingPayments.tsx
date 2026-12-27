@@ -5,6 +5,7 @@ import { ChevronRight, CheckIcon, XIcon, Calendar } from "lucide-react";
 import { AmountPill } from "@/components/AmountPill";
 import { ReadBudgetItemType } from "@/db/schema";
 import { setPaymentPaid } from "@/app/actions/budgetActions";
+import { notifyUpdateFailed } from "@/components/UpdateFailedToast";
 import {
   convertAmountToCurrency,
   getOrdinal,
@@ -107,6 +108,7 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems, period, paidKe
             delete next[row.key];
             return next;
           });
+          notifyUpdateFailed();
         }
       })
       .catch(() => {
@@ -115,6 +117,7 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems, period, paidKe
           delete next[row.key];
           return next;
         });
+        notifyUpdateFailed();
       });
   };
 
