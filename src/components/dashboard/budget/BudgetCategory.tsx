@@ -54,6 +54,13 @@ interface BudgetCategoryProps {
   // false: the parent closes edit mode when the refreshed server props
   // reflect the save (see the fingerprint check in BudgetSection).
   onSaveInFlightChange: (inFlight: boolean) => void;
+  // Called when an archive starts (inFlight=true) so the parent records a
+  // pending-archive marker, and when an archive fails (inFlight=false) so the
+  // parent drops it. On success this is NOT called with false: the archive is
+  // considered complete when the refreshed server props no longer include this
+  // category in the active view (BudgetSection's absence detection), at which
+  // point this component unmounts and its dialog disappears with it.
+  onArchiveInFlightChange: (inFlight: boolean) => void;
 }
 
 export function BudgetCategory({
@@ -64,7 +71,8 @@ export function BudgetCategory({
   isEditing,
   onToggleExpand,
   onSetEditing,
-  onSaveInFlightChange
+  onSaveInFlightChange,
+  onArchiveInFlightChange
 }: BudgetCategoryProps) {
   const router = useRouter();
   
@@ -134,6 +142,12 @@ export function BudgetCategory({
   // [isEditing] effect below clears this.
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  // Archive loading state: the archive dialog closes immediately on confirm;
+  // this flag turns the card's trash-can icon into a red spinner (not clickable,
+  // forbidden cursor) until the refreshed server props drop the category from the
+  // active view, which unmounts this component.
+  const [isArchiving, setIsArchiving] = useState(false);
+  const [archiveError, setArchiveError] = useState<string | null>(null);
   
   const [newItems, setNewItems] = useState<CreateItemDraft[]>([]);
   const [newItem, setNewItem] = useState<CreateItemDraft>(defaultItem);
@@ -468,16 +482,35 @@ export function BudgetCategory({
   };
 
   const handleArchiveCategory = async () => {
+    // Double-submit guard while an archive is in flight.
+    if (isArchiving) return;
+
+    setIsArchiving(true);
+    setArchiveError(null);
+    // Close the dialog immediately; the card's trash-can icon becomes the
+    // loading indicator (red spinner, forbidden cursor) until the archive
+    // lands and the card unmounts.
+    setShowArchiveDialog(false);
+    // Record the pending archive in the parent. It detects completion when the
+    // refreshed server props no longer include this category in the active view.
+    onArchiveInFlightChange(true);
+
     const result = await updateBudgetCategory({
       id: category.id,
       isArchived: true,
     });
 
     if (result.success) {
-      setShowArchiveDialog(false);
+      // Keep isArchiving true: the spinner trash icon stays visible until the
+      // parent's absence detection lands and this card unmounts.
       router.refresh();
     } else {
       console.error("Failed to archive category:", result.error);
+      setArchiveError(result.error || "Failed to archive category");
+      setIsArchiving(false);
+      // Drop the parent's pending marker so a late refresh can't be mistaken
+      // for this failed archive landing.
+      onArchiveInFlightChange(false);
     }
   };
 
@@ -540,13 +573,21 @@ export function BudgetCategory({
                 dragHandleProps={isEditing ? { ...attributes, ...listeners } : undefined}
               />
               <div 
-                className="text-sm text-destructive p-1.25 bg-muted hover:text-destructive-foreground hover:bg-destructive-hover rounded-full transition-all cursor-pointer"
+                className={`text-sm text-destructive p-1.25 bg-muted hover:text-destructive-foreground hover:bg-destructive-hover rounded-full transition-all ${isArchiving ? "cursor-not-allowed pointer-events-none opacity-75" : "cursor-pointer"}`}
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (isArchiving) return;
+                  setArchiveError(null);
                   setShowArchiveDialog(true);
                 }}
+                aria-disabled={isArchiving || undefined}
+                aria-label="Archive category"
               >
-                <Trash2 className="size-4.5" strokeWidth={2} />
+                {isArchiving ? (
+                  <Loader2 className="size-4.5 animate-spin text-destructive" strokeWidth={2} />
+                ) : (
+                  <Trash2 className="size-4.5" strokeWidth={2} />
+                )}
               </div>
             </div>
           ) : (
@@ -609,6 +650,12 @@ export function BudgetCategory({
       {/* Save error - cleared when editing restarts or the next save begins */}
       {saveError && (
         <p className="text-xs font-medium text-destructive">{saveError}</p>
+      )}
+
+      {/* Archive error - cleared when the archive dialog reopens or the next
+          archive begins */}
+      {archiveError && (
+        <p className="text-xs font-medium text-destructive">{archiveError}</p>
       )}
 
       {/* Items - Only show when expanded */}

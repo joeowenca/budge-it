@@ -76,6 +76,14 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
   const [pendingSaveFingerprints, setPendingSaveFingerprints] = useState<
     Record<string, string>
   >({});
+  // Ids of categories whose archive is in flight, keyed by category id. The
+  // archive is complete when the category leaves the active view (the server
+  // marks it archived; filteredCategories below drops it), at which point the
+  // child component unmounts and takes its dialog with it. See the
+  // render-phase adjustment below.
+  const [pendingArchiveIds, setPendingArchiveIds] = useState<
+    Record<string, true>
+  >({});
 
   const router = useRouter();
 
@@ -138,6 +146,22 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
     }
   };
 
+  // inFlight=true: an archive started for this category - record the marker.
+  // inFlight=false: the archive failed - drop the marker so a late refresh
+  // can't be mistaken for it landing.
+  const handleArchiveInFlightChange = (categoryId: string, inFlight: boolean) => {
+    if (inFlight) {
+      setPendingArchiveIds((prev) => ({ ...prev, [categoryId]: true }));
+    } else {
+      setPendingArchiveIds((prev) => {
+        if (!(categoryId in prev)) return prev;
+        const next = { ...prev };
+        delete next[categoryId];
+        return next;
+      });
+    }
+  };
+
   // Once the refreshed server data includes the category we just created,
   // close the add form so the spinner disappears exactly when the category
   // renders. This is React's documented "adjusting state when props change"
@@ -153,6 +177,42 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
   }
 
   const filteredCategories = categories.filter((category) => !category.isArchived);
+
+  // Archive completion detection: once the refreshed server props drop a
+  // pending-archive category from the active view, the archive has landed.
+  // The BudgetCategory for that id unmounts (filteredCategories no longer
+  // includes it), taking its archive dialog with it - no stale-UI gap. Same
+  // "adjusting state when props change" render-phase pattern as above; detection
+  // lives here because this component owns pendingArchiveIds and the categories
+  // prop. Keyed by id so multiple categories can be archived back-to-back.
+  if (Object.keys(pendingArchiveIds).length > 0) {
+    const completedArchiveIds: string[] = [];
+    for (const id of Object.keys(pendingArchiveIds)) {
+      if (!filteredCategories.some((c) => c.id.toString() === id)) {
+        completedArchiveIds.push(id);
+      }
+    }
+    if (completedArchiveIds.length > 0) {
+      setPendingArchiveIds((prev) => {
+        const next = { ...prev };
+        for (const id of completedArchiveIds) delete next[id];
+        return next;
+      });
+      // Edge: archiving while a category is in edit mode - make sure the
+      // completion path also clears edit mode (harmless if the card already
+      // unmounted; the state map is keyed by id).
+      setCategoryStates((prev) => {
+        const next = { ...prev };
+        for (const id of completedArchiveIds) {
+          next[id] = {
+            ...(next[id] ?? { isExpanded: false, isEditing: false }),
+            isEditing: false,
+          };
+        }
+        return next;
+      });
+    }
+  }
 
   // Close edit mode for categories whose pending save has landed: if a
   // category with a pending fingerprint has different server data now (or is
@@ -360,6 +420,7 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
                     onToggleExpand={() => setCategoryState(category.id.toString(), { isExpanded: !currentState.isExpanded })}
                     onSetEditing={(value) => setCategoryState(category.id.toString(), { isEditing: value })}
                     onSaveInFlightChange={(inFlight) => handleSaveInFlightChange(category.id.toString(), inFlight)}
+                    onArchiveInFlightChange={(inFlight) => handleArchiveInFlightChange(category.id.toString(), inFlight)}
                   />
                 );
               })
@@ -379,6 +440,7 @@ export default function BudgetSection({ title, categories, budgetType }: BudgetS
                 onToggleExpand={() => {}}
                 onSetEditing={() => {}}
                 onSaveInFlightChange={() => {}}
+                onArchiveInFlightChange={() => {}}
               />
             </div>
           ) : null}
