@@ -485,7 +485,7 @@ export function BudgetCategory({
     <div 
       ref={setNodeRef}
       style={style}
-      className={`space-y-2 p-3 sm:p-4 rounded-xl shadow-[0px_0px_12px_rgba(0,0,0,0.1)] transition-colors bg-card border border-border ${isDragging && "border-1 border-primary/50 shadow-primary/25"}`}
+      className={`space-y-2 p-4 rounded-xl shadow-[0px_0px_12px_rgba(0,0,0,0.1)] transition-colors bg-card border border-border ${isDragging && "border-1 border-primary/50 shadow-primary/25"}`}
     >
       {/* Category Header - Clickable */}
       <div className="flex items-center justify-between m-0 h-7">

@@ -77,7 +77,7 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems, period }: Upco
   const total = rows.reduce((sum, row) => sum + row.amount, 0);
 
   return (
-    <div className="space-y-2 p-3 sm:p-4 rounded-xl shadow-[0px_0px_12px_rgba(0,0,0,0.1)] transition-colors bg-card border border-border">
+    <div className="space-y-2 p-4 rounded-xl shadow-[0px_0px_12px_rgba(0,0,0,0.1)] transition-colors bg-card border border-border">
       <div className="flex items-center justify-between m-0 h-7 group">
         <div
           className="flex items-center gap-2 pr-2 transition-all cursor-pointer select-none hover:text-action-blue"
