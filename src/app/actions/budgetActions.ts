@@ -1,8 +1,9 @@
 "use server";
 
 import { db } from "@/db";
-import { budgetCategories, budgetItems, getBudgetCategoriesFilterSchema, getBudgetItemsFilterSchema, createBudgetCategorySchema, createBudgetItemSchema, updateBudgetCategorySchema, updateBudgetItemSchema, frequencyTypeSchema, dayOfWeekTypeSchema } from "@/db/schema";
+import { budgetCategories, budgetItems, budgetItemPaidOccurrences, getBudgetCategoriesFilterSchema, getBudgetItemsFilterSchema, createBudgetCategorySchema, createBudgetItemSchema, updateBudgetCategorySchema, updateBudgetItemSchema, frequencyTypeSchema, dayOfWeekTypeSchema } from "@/db/schema";
 import { checkUser } from "@/lib/checkUser";
+import { paidOccurrenceKey } from "@/lib/utils";
 import { eq, and, InferInsertModel, desc, ne, asc } from "drizzle-orm";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
@@ -719,6 +720,112 @@ export async function updateCategorySortOrder(
       success: false,
       error: error instanceof Error ? error.message : "Failed to update category sort order",
     };
+  }
+}
+
+/**
+ * Set (or clear) the paid flag for a single budget item occurrence.
+ * Occurrences are derived in-memory from frequency rules; this action records
+ * or removes the (user, budget item, date) tuple in
+ * budget_item_paid_occurrences, which the UpcomingPayments list uses to
+ * color pills: green = paid, red = past due, blue = upcoming.
+ * @param data.budgetItemId - The budget item the occurrence belongs to
+ * @param data.date - Occurrence date as a local "YYYY-MM-DD" string
+ * @param data.isPaid - True to mark paid, false to toggle back to unpaid
+ */
+export async function setPaymentPaid(data: {
+  budgetItemId: number;
+  date: string;
+  isPaid: boolean;
+}): Promise<ActionResult> {
+  try {
+    const user = await checkUser();
+    if (!user) {
+      return { success: false, error: "Unauthorized" };
+    }
+
+    // Validate inputs: positive item id and a strict YYYY-MM-DD date
+    const parsed = z
+      .object({
+        budgetItemId: z.number().int().positive(),
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date"),
+        isPaid: z.boolean(),
+      })
+      .safeParse(data);
+
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Invalid input" };
+    }
+
+    const { budgetItemId, date, isPaid } = parsed.data;
+
+    // Verify the budget item exists and belongs to the user
+    const item = await db.query.budgetItems.findFirst({
+      where: and(
+        eq(budgetItems.id, budgetItemId),
+        eq(budgetItems.userId, user.id)
+      ),
+    });
+
+    if (!item) {
+      return { success: false, error: "Budget item not found" };
+    }
+
+    if (isPaid) {
+      // Insert the occurrence row (no-op if it already exists)
+      await db
+        .insert(budgetItemPaidOccurrences)
+        .values({
+          userId: user.id,
+          budgetItemId,
+          date,
+        })
+        .onConflictDoNothing();
+    } else {
+      // Remove the row so the occurrence falls back to upcoming/past due
+      await db
+        .delete(budgetItemPaidOccurrences)
+        .where(and(
+          eq(budgetItemPaidOccurrences.userId, user.id),
+          eq(budgetItemPaidOccurrences.budgetItemId, budgetItemId),
+          eq(budgetItemPaidOccurrences.date, date)
+        ));
+    }
+
+    revalidatePath("/");
+
+    return { success: true };
+  } catch (error) {
+    console.error("Error setting payment paid state:", error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to update payment",
+    };
+  }
+}
+
+/**
+ * Get all occurrences the current user has marked paid, as "<budgetItemId>:<date>"
+ * identity keys (date is "YYYY-MM-DD"). Keyed per item so that marking one
+ * payment paid never affects other items sharing the same occurrence date.
+ * Used by the dashboard to color upcoming payment pills.
+ */
+export async function getPaidOccurrenceKeys(): Promise<string[]> {
+  try {
+    const user = await checkUser();
+    if (!user) {
+      return [];
+    }
+
+    const rows = await db.query.budgetItemPaidOccurrences.findMany({
+      where: eq(budgetItemPaidOccurrences.userId, user.id),
+      columns: { budgetItemId: true, date: true },
+    });
+
+    return rows.map((row) => paidOccurrenceKey(row.budgetItemId, row.date));
+  } catch (error) {
+    console.error("Error fetching paid occurrence keys:", error);
+    return [];
   }
 }
 

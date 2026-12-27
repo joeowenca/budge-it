@@ -1,7 +1,7 @@
 import { BudgetNet } from "./BudgetNet";
 import { PeriodBlock } from "./PeriodBlock";
 import BudgetSection from "./BudgetSection";
-import { getBudgetCategories, getBudgetItems } from "@/app/actions/budgetActions";
+import { getBudgetCategories, getBudgetItems, getPaidOccurrenceKeys } from "@/app/actions/budgetActions";
 import { getFrequencyMultiplier } from "@/lib/utils";
 
 type Category = NonNullable<Awaited<ReturnType<typeof getBudgetCategories>>["data"]>[number];
@@ -118,6 +118,9 @@ export default async function Budget() {
 
   const monthlyLabel = new Date().toLocaleString("default", { month: "long" });
 
+  // "<budgetItemId>:<date>" keys of occurrences the user has marked paid.
+  const paidKeys = new Set(await getPaidOccurrenceKeys());
+
   return (
     <div className="h-full flex flex-col">
       <div className="flex-1 min-h-0">
@@ -126,9 +129,9 @@ export default async function Budget() {
             <PeriodBlock
               firstIncomeItem={firstIncomeItem}
               paymentItems={[...expenseItems, ...savingsItems]}
+              paidKeys={paidKeys}
             />
             <div className="px-1">
-              <hr></hr>
               <div className="flex items-center w-full pt-4">
                 <h2 className="text-2xl flex-1 font-bold">Month</h2>
               </div>

@@ -1,4 +1,4 @@
-import { integer, pgTable, pgEnum, serial, text, timestamp, boolean, uuid, doublePrecision } from "drizzle-orm/pg-core";
+import { integer, pgTable, pgEnum, serial, text, timestamp, boolean, uuid, doublePrecision, date, unique } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { z } from "zod";
 
@@ -300,9 +300,25 @@ export const spendingTopUpOccurrences = pgTable("spending_top_up_occurences", {
   createdAt: timestamp("created_at").defaultNow()
 });
 
+/**
+ * One row per marked-paid budget item occurrence. Occurrences themselves are
+ * derived in-memory from the item's frequency rule (see getOccurrencesInPeriod);
+ * this table only records which (item, date) pairs the user has marked paid.
+ */
+export const budgetItemPaidOccurrences = pgTable("budget_item_paid_occurrences", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  budgetItemId: integer("budget_item_id").references(() => budgetItems.id, { onDelete: "cascade" }).notNull(),
+  date: date("date").notNull(),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => [
+  unique().on(table.userId, table.budgetItemId, table.date)
+]);
+
 export const usersRelations = relations(users, ({ many }) => ({
   budgetCategories: many(budgetCategories),
   budgetItems: many(budgetItems),
+  budgetItemPaidOccurrences: many(budgetItemPaidOccurrences),
   spendingAccounts: many(spendingAccounts),
   spendingCategories: many(spendingCategories),
   spendingTransactions: many(spendingTransactions),

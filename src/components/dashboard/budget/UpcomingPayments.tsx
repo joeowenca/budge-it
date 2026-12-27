@@ -4,16 +4,21 @@ import { useMemo, useState } from "react";
 import { ChevronRight, CheckIcon, Calendar } from "lucide-react";
 import { AmountPill } from "@/components/AmountPill";
 import { ReadBudgetItemType } from "@/db/schema";
+import { setPaymentPaid } from "@/app/actions/budgetActions";
 import {
   convertAmountToCurrency,
   getOrdinal,
   getPayPeriod,
   getOccurrencesInPeriod,
+  paidOccurrenceKey,
+  toDateKey,
   type PayPeriod,
 } from "@/lib/utils";
 
 interface UpcomingPaymentRow {
   key: string;
+  budgetItemId: number;
+  dateKey: string;
   name: string;
   amount: number;
   date: Date;
@@ -35,10 +40,20 @@ interface UpcomingPaymentsProps {
    * current pay period (derived from firstIncomeItem and today) is used.
    */
   period?: PayPeriod | null;
+  /**
+   * "<budgetItemId>:<date>" keys of occurrences the user has marked paid.
+   * Marking paid is manual: tapping a row toggles its state, persisted via
+   * setPaymentPaid. Keyed per item so one payment's state never leaks to
+   * another payment sharing the same occurrence date.
+   */
+  paidKeys: Set<string>;
 }
 
-export function UpcomingPayments({ firstIncomeItem, paymentItems, period }: UpcomingPaymentsProps) {
+export function UpcomingPayments({ firstIncomeItem, paymentItems, period, paidKeys }: UpcomingPaymentsProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  // Optimistic paid-state overrides keyed by `${budgetItemId}:${dateKey}`.
+  // The server state (paidKeys) takes over once revalidation lands.
+  const [paidOverrides, setPaidOverrides] = useState<Record<string, boolean>>({});
 
   // Normalize to local midnight so date comparisons are day-granular.
   const today = useMemo(() => {
@@ -59,22 +74,49 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems, period }: Upco
       if (item.isArchived) continue;
 
       for (const date of getOccurrencesInPeriod(item, start, end)) {
+        const dateKey = toDateKey(date);
         collected.push({
-          key: `${item.id}-${date.getTime()}`,
+          key: `${item.id}:${dateKey}`,
+          budgetItemId: item.id,
+          dateKey,
           name: item.name || "No label",
           amount: item.amount,
           date,
-          // Anything that landed before today is considered paid.
-          isPaid: date.getTime() < today.getTime(),
+          isPaid: paidOverrides[`${item.id}:${dateKey}`] ?? paidKeys.has(paidOccurrenceKey(item.id, dateKey)),
         });
       }
     }
 
     collected.sort((a, b) => a.date.getTime() - b.date.getTime());
     return collected;
-  }, [firstIncomeItem, paymentItems, today, period]);
+  }, [firstIncomeItem, paymentItems, today, period, paidKeys, paidOverrides]);
 
   const total = rows.reduce((sum, row) => sum + row.amount, 0);
+
+  const handleTogglePaid = (row: UpcomingPaymentRow) => {
+    const nextPaid = !row.isPaid;
+
+    // Optimistic update; revert if the server call fails.
+    setPaidOverrides((prev) => ({ ...prev, [row.key]: nextPaid }));
+
+    setPaymentPaid({ budgetItemId: row.budgetItemId, date: row.dateKey, isPaid: nextPaid })
+      .then((result) => {
+        if (!result.success) {
+          setPaidOverrides((prev) => {
+            const next = { ...prev };
+            delete next[row.key];
+            return next;
+          });
+        }
+      })
+      .catch(() => {
+        setPaidOverrides((prev) => {
+          const next = { ...prev };
+          delete next[row.key];
+          return next;
+        });
+      });
+  };
 
   return (
     <div className="space-y-2 p-4 rounded-xl shadow-[0px_0px_12px_rgba(0,0,0,0.1)] transition-colors bg-card border border-border">
@@ -109,31 +151,43 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems, period }: Upco
                   : "Add an income item to define your pay period"}
               </p>
             ) : (
-              rows.map((row) => (
-                <div key={row.key} className="pl-2 py-1 pb-2 text-sm border-b-1">
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1 min-w-0">
-                      <div className="font-medium truncate flex items-center gap-1.5">
-                        {row.isPaid && (
-                          <CheckIcon
-                            className="size-3.5 flex-shrink-0 text-success"
-                            strokeWidth={3}
-                          />
-                        )}
-                        {row.name}
+              rows.map((row) => {
+                const isPastDue = !row.isPaid && row.date.getTime() < today.getTime();
+                const pillColor = row.isPaid ? "green" : isPastDue ? "red" : "blue";
+
+                return (
+                  <div
+                    key={row.key}
+                    className="pl-2 py-1 pb-2 text-sm border-b-1 cursor-pointer select-none transition-colors hover:bg-muted/50"
+                    onClick={() => handleTogglePaid(row)}
+                    title={row.isPaid ? "Tap to mark unpaid" : "Tap to mark paid"}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1 min-w-0">
+                        <div className="font-medium truncate flex items-center gap-1.5">
+                          {row.isPaid && (
+                            <CheckIcon
+                              className="size-3.5 flex-shrink-0 text-success"
+                              strokeWidth={3}
+                            />
+                          )}
+                          <span className={row.isPaid ? "line-through opacity-60" : ""}>
+                            {row.name}
+                          </span>
+                        </div>
+                        <div className="flex text-xs font-medium tracking-wide text-muted-foreground">
+                          <Calendar className="size-3.5 mt-0.25 mr-1" />
+                          {`${row.date.toLocaleString("default", { month: "short" })} ${getOrdinal(row.date.getDate())}`}
+                        </div>
                       </div>
-                      <div className="flex text-xs font-medium tracking-wide text-muted-foreground">
-                        <Calendar className="size-3.5 mt-0.25 mr-1" />
-                        {`${row.date.toLocaleString("default", { month: "short" })} ${getOrdinal(row.date.getDate())}`}
-                      </div>
+                      <AmountPill
+                        amount={convertAmountToCurrency(row.amount)}
+                        color={pillColor}
+                      />
                     </div>
-                    <AmountPill
-                      amount={convertAmountToCurrency(row.amount)}
-                      color={row.isPaid ? "green" : "red"}
-                    />
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
 

@@ -261,13 +261,33 @@ export function formatPeriodLabel(start: Date, end: Date, hideYear = false): str
   const startLabel = `${start.toLocaleString("default", { month: "short" })} ${getOrdinal(start.getDate())}`;
   const endLabel = `${lastDay.toLocaleString("default", { month: "short" })} ${getOrdinal(lastDay.getDate())}`;
 
-  if (hideYear) return `${startLabel} – ${endLabel}`;
+  if (hideYear) return `${startLabel} → ${endLabel}`;
 
   const sameYear = start.getFullYear() === lastDay.getFullYear();
 
   return sameYear
-    ? `${startLabel} – ${endLabel}`
-    : `${startLabel}, ${start.getFullYear()} – ${endLabel}, ${lastDay.getFullYear()}`;
+    ? `${startLabel} → ${endLabel}`
+    : `${startLabel}, ${start.getFullYear()} → ${endLabel}, ${lastDay.getFullYear()}`;
+}
+
+/**
+ * Local-date key for an occurrence: "YYYY-MM-DD" in the browser's timezone.
+ * Used to match derived occurrences against persisted paid-state rows.
+ */
+export function toDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Identity key for a paid occurrence: (budget item, date). Two different items
+ * can share the same occurrence date, so paid state must be tracked per item —
+ * marking one payment paid must never affect other payments on the same date.
+ */
+export function paidOccurrenceKey(budgetItemId: number, dateKey: string): string {
+  return `${budgetItemId}:${dateKey}`;
 }
 
 export function getOrdinal(n: number): string {

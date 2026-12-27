@@ -18,6 +18,10 @@ interface PeriodBlockProps {
    * derived calculations below).
    */
   paymentItems: ReadBudgetItemType[];
+  /**
+   * "<budgetItemId>:<date>" keys of occurrences the user has marked paid.
+   */
+  paidKeys: Set<string>;
 }
 
 /**
@@ -25,7 +29,7 @@ interface PeriodBlockProps {
  * spending available, and the upcoming payments list. Selecting "Next"
  * re-derives everything for the following pay period.
  */
-export function PeriodBlock({ firstIncomeItem, paymentItems }: PeriodBlockProps) {
+export function PeriodBlock({ firstIncomeItem, paymentItems, paidKeys }: PeriodBlockProps) {
   const [view, setView] = useState<ThisNextView>("this");
 
   // The next period starts exactly at the current period's end boundary (the
@@ -74,6 +78,7 @@ export function PeriodBlock({ firstIncomeItem, paymentItems }: PeriodBlockProps)
         firstIncomeItem={firstIncomeItem}
         paymentItems={paymentItems}
         period={period}
+        paidKeys={paidKeys}
       />
     </>
   );
