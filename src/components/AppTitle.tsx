@@ -17,7 +17,7 @@ export default function AppTitle({ className = "" }: { className?: string }) {
         Budge-it!
       </h1>
       {/* Company motto / tagline */}
-      <p className="absolute left-10 text-warning rotate-358 text-center font-bold italic animate-motto-pulse text-xs sm:text-lg">
+      <p className="text-warning rotate-355 text-center font-bold italic animate-motto-pulse text-xs sm:text-lg">
         {motto ?? "\u00A0"}
       </p>
     </div>

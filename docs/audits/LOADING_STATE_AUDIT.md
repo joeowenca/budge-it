@@ -45,8 +45,8 @@ server data itself.
 | 4 | Drag-reorder categories | drop → `updateCategorySortOrderBatch` | ✅ OK — already optimistic (`optimisticOrder`, revert on failure; instant UI, no spinner needed) |
 | 5 | Toggle payment paid | row tap → `setPaymentPaid` | ✅ OK — already optimistic (`paidOverrides`, revert on failure) |
 | 6 | Theme toggle | moon/sun → `updateTheme` | ✅ OK — instant DOM/localStorage toggle; persistence is fire-and-forget by design |
-| 7 | Sign in | form → `signIn` | ✅ OK — RHF `isSubmitting` disables button + spinner; success redirects (navigation covers the transition) |
-| 8 | Sign up | form → `signUp` | ✅ OK — same as sign-in |
+| 7 | Sign in | form → `signIn` | 🔧 FIXED — a successful server action rejects the awaited promise with a `NEXT_REDIRECT` digest error, and RHF's `isSubmitting` reset would tear down the spinner before the dashboard renders. `AuthCard` now catches that error, sets a `pendingRedirect` lock (trigger + inputs stay disabled until the navigation unmounts the page), and re-throws so Next.js performs the redirect; non-redirect throws reset for retry |
+| 8 | Sign up | form → `signUp` | 🔧 FIXED — same as sign-in (shared `AuthCard`) |
 | 9 | Sign out | form → `signOut` | ✅ OK — plain form action, full navigation follows; optional pending polish, low value |
 
 Item-level mutations (edit name/amount/frequency, archive item, create item) are **not**
