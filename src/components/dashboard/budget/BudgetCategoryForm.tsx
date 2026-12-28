@@ -208,7 +208,7 @@ export function BudgetCategoryForm({
                 }}
                 className={`font-semibold h-9 pl-2 w-36 ${errorMessage ? "border-destructive focus-visible:ring-destructive pr-8" : ""}`}
                 disabled={isSubmitting}
-                autoFocus
+                autoFocus={!isEditing}
             />
 
             {/* Add/Cancel Buttons - Hidden when editing */}
