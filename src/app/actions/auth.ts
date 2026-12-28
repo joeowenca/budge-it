@@ -6,6 +6,7 @@ import { users } from "@/db/schema";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 
 const emailSchema = z.string().email("Invalid email address");
 
@@ -77,6 +78,18 @@ export async function signUp(formData: FormData) {
 
   const supabase = await createClient();
 
+  // Where Supabase sends the user after they click the confirmation link in
+  // their email. GoTrue only honours this redirect when its origin matches the
+  // project's Site URL (or appears in the dashboard's Redirect URLs allow-list)
+  // — see docs/reference/DEPLOYMENT.md. The sign-in page reads the `verified`
+  // param to show "Account verified! Please sign in to continue".
+  const headerList = await headers();
+  const origin =
+    headerList.get("origin") ??
+    `${headerList.get("x-forwarded-proto")?.split(",")[0] ?? "http"}://${
+      headerList.get("host") ?? "localhost:3000"
+    }`;
+
   // Sign up the user with Supabase Auth
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -85,6 +98,7 @@ export async function signUp(formData: FormData) {
       data: {
         name: name || email.split("@")[0],
       },
+      emailRedirectTo: `${origin}/sign-in?verified=1`,
     },
   });
 
@@ -109,6 +123,14 @@ export async function signUp(formData: FormData) {
     // If user already exists, that's okay - they might be signing up again
     console.error("Error inserting user into database:", dbError);
     // Continue anyway as the auth user was created
+  }
+
+  // When email confirmation is required Supabase returns no session until the
+  // user clicks the link in their email. Redirecting to "/" would just bounce
+  // them back to /sign-in via the middleware with no feedback, so instead let
+  // the sign-up page show the "check your email" message.
+  if (!data.session) {
+    return { error: null, success: true };
   }
 
   revalidatePath("/", "layout");

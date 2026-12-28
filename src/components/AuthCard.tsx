@@ -33,7 +33,7 @@ export interface AuthFormValues {
 
 export interface AuthCardProps {
   title: string
-  description: string
+  description: React.ReactNode
   submitLabel: string
   submittingLabel: string
   footerPrompt: string

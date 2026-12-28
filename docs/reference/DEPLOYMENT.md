@@ -56,6 +56,12 @@ Supabase dashboard → Authentication → URL Configuration:
 
 Otherwise login redirects break after authentication.
 
+The sign-up flow passes `emailRedirectTo: <origin>/sign-in?verified=1` so the
+confirmation email link lands back on the sign-in page, which then shows
+"Account verified! Please sign in to continue". Supabase (GoTrue) only honours
+that redirect when its origin matches the Site URL / Redirect URLs allow-list —
+which is exactly what the two checkboxes above configure.
+
 ### 6. Verify production
 
 - [ ] Hit the deployed URL and sign in
