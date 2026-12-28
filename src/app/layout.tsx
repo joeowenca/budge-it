@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -11,6 +11,15 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Budge-it",
   description: "A simple budget tracker",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Budge-it",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
 };
 
 export default function RootLayout({
@@ -25,6 +34,8 @@ export default function RootLayout({
         <InlineScript
           html={`(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}})()`}
         />
+        {/* Older iOS Safari only honors the apple- prefixed capable meta. */}
+        <meta name="apple-mobile-web-app-capable" content="yes" />
       </head>
       <body className={`${inter.className} h-screen flex flex-col overflow-hidden`}>
         <Navbar />
