@@ -138,7 +138,8 @@ export function BudgetCategoryForm({
             {isEditing && dragHandleProps && (
                 <div
                     {...dragHandleProps}
-                    className="cursor-grab active:cursor-grabbing"
+                    onClick={(e) => e.stopPropagation()}
+                    className="cursor-grab active:cursor-grabbing touch-none select-none [-webkit-touch-callout:none]"
                 >
                     <GripVertical className="cursor-grab text-muted-foreground/50" />
                 </div>
