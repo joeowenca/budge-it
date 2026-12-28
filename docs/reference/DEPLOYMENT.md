@@ -51,8 +51,9 @@ Recommended `package.json` scripts to add:
 
 Supabase dashboard → Authentication → URL Configuration:
 
-- [ ] Add the Vercel domain (e.g. `https://budge-it.vercel.app` or custom domain) to **Site URL**
-- [ ] Add it to **Redirect URLs** as well
+- [ ] Set **Site URL** to `https://budge-it.joeowen.ca`
+- [ ] Add `https://budge-it.joeowen.ca/**` to **Redirect URLs** as well
+- [ ] Add `http://localhost:3000` to **Redirect URLs** too, so local dev signups redirect correctly (dev and prod share the same Supabase project and allow-list)
 
 Otherwise login redirects break after authentication.
 
