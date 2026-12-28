@@ -92,7 +92,11 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems, period, paidKe
     return collected;
   }, [firstIncomeItem, paymentItems, today, period, paidKeys, paidOverrides]);
 
-  const total = rows.reduce((sum, row) => sum + row.amount, 0);
+  // Unpaid upcoming payments total: paid occurrences are excluded so that
+  // marking something paid decreases this figure. The Spending Available
+  // figure in PeriodBlock deliberately stays derived from the FULL upcoming
+  // total (paid + unpaid), independent of this value.
+  const unpaidTotal = rows.reduce((sum, row) => sum + (row.isPaid ? 0 : row.amount), 0);
 
   const handleTogglePaid = (row: UpcomingPaymentRow) => {
     const nextPaid = !row.isPaid;
@@ -140,7 +144,7 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems, period, paidKe
 
         {/* Show Total in Header if Collapsed */}
         <div className={`${isExpanded && "hidden pointer-events-none"}`}>
-          <AmountPill amount={convertAmountToCurrency(total)} color="blue" />
+          <AmountPill amount={convertAmountToCurrency(unpaidTotal)} color="blue" />
         </div>
       </div>
 
@@ -217,8 +221,8 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems, period, paidKe
           </div>
 
           <div className="flex items-center justify-between pt-1">
-            <span className="font-medium">Period total</span>
-            <AmountPill amount={convertAmountToCurrency(total)} color="blue" />
+            <span className="font-medium">Upcoming total</span>
+            <AmountPill amount={convertAmountToCurrency(unpaidTotal)} color="blue" />
           </div>
         </>
       )}
