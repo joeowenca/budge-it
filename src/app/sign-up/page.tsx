@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Loader2 } from "lucide-react"
 import { notifyUpdateFailed } from "@/components/UpdateFailedToast"
+import AppTitle from "@/components/AppTitle"
 
 const emailSchema = z.string().email("Invalid email address")
 
@@ -69,9 +70,10 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center p-4">
-      <Card className="w-full max-w-md">
+    <div className="flex min-h-screen items-center justify-center p-4">
+      <Card className="w-full max-w-md border-0 shadow-none bg-transparent">
         <CardHeader>
+          <AppTitle className="text-[150pt]" />
           <CardTitle>Create an Account</CardTitle>
           <CardDescription>
             Sign up to get started with Budge-it
