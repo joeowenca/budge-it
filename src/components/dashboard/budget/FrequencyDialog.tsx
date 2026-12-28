@@ -355,7 +355,7 @@ export function FrequencyDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[520px]">
         <DialogHeader className="pb-2">
-          <DialogTitle className="font-black text-2xl">Schedule</DialogTitle>
+          <DialogTitle className="font-black text-2xl text-primary">Schedule-it!</DialogTitle>
           <DialogDescription>
             Set the schedule for your <b className="text-foreground font-medium">{itemName && itemName.length > 0 && itemName}</b> {!itemName && "your payment"}
           </DialogDescription>
