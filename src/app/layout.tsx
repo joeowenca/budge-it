@@ -13,7 +13,10 @@ export const metadata: Metadata = {
   description: "A simple budget tracker",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    // No statusBarStyle: "black-translucent". iOS 26+ deprecated that mode and
+    // paints a frosted gradient/scrim over the top of installed home-screen web
+    // apps instead of a transparent status bar. Leaving it unset gives an opaque
+    // status bar that matches the page color, with the web view below it.
     title: "Budge-it",
   },
 };
