@@ -1,16 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import ThemeSync from "@/components/ThemeSync";
 import { InlineScript } from "@/components/InlineScript";
 import { UpdateFailedToast } from "@/components/UpdateFailedToast";
-
-const inter = Inter({ subsets: ["latin"] });
+import { RetroFooter, StarTrail } from "@/components/RetroDecor";
 
 export const metadata: Metadata = {
-  title: "Budge-it",
-  description: "A simple budget tracker",
+  title: "Budge-it! ~ The RADICAL Budget Tracker ~",
+  description:
+    "~*~ A simple budget tracker ~*~ Best viewed in Netscape Navigator 4.0 at 800x600. 100% Y2K compliant!",
   appleWebApp: {
     capable: true,
     // No statusBarStyle: "black-translucent". iOS 26+ deprecated that mode and
@@ -26,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#000080",
 };
 
 export default function RootLayout({
@@ -44,15 +43,17 @@ export default function RootLayout({
         {/* Older iOS Safari only honors the apple- prefixed capable meta. */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
       </head>
-      <body className={`${inter.className} h-screen flex flex-col overflow-hidden`}>
+      <body className="h-screen flex flex-col overflow-hidden">
         <Navbar />
         {/* Pushes the logged-in user's DB theme into the browser on login. */}
         <ThemeSync />
         {/* Bottom-left failure toast for every optimistic/mutation flow (all pages). */}
         <UpdateFailedToast />
-        <main className="flex-1 overflow-hidden bg-background">
+        <main className="flex-1 min-h-0 overflow-hidden">
             {children}
         </main>
+        <RetroFooter />
+        <StarTrail />
       </body>
     </html>
   );

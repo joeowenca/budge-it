@@ -131,7 +131,31 @@ export default function AuthCard({
         <div className="mb-10">
           <AppTitle className="text-[48pt] sm:text-[96pt]" />
         </div>
-        <Card className="w-full max-w-md border-0 shadow-none bg-transparent">
+        <Card className="w-full max-w-md">
+          {/* Win95 title bar for the dialog window */}
+          <div className="win-titlebar flex items-center gap-2 px-2 py-1 -mt-6">
+            <span aria-hidden className="text-xs">
+              🔒
+            </span>
+            <span className="text-xs sm:text-sm">{title}</span>
+            <div className="ml-auto flex items-center gap-0.5">
+              <span className="win-ctrl" aria-hidden>
+                _
+              </span>
+              <span className="win-ctrl" aria-hidden>
+                □
+              </span>
+              <span
+                className="win-ctrl"
+                aria-hidden
+                onClick={() =>
+                  window.alert("Nice try! You can't cancel logging in.")
+                }
+              >
+                ✕
+              </span>
+            </div>
+          </div>
           <CardHeader>
             <CardTitle className="text-xl font-black">{title}</CardTitle>
             <CardDescription>{description}</CardDescription>

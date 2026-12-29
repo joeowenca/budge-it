@@ -14,11 +14,11 @@ export default function AppTitle({ className = "" }: { className?: string }) {
   return (
     <div className="relative">
       <div className="flex items-start justify-center gap-2">
-        <h1 className={`font-black tracking-tight text-primary leading-none ${className}`}>
+        <h1 className={`rainbow-text font-black tracking-tight leading-none ${className}`}>
           Budge-it!
         </h1>
-        <div className="absolute left-0 -top-6 bg-pill-green-bg/10 dark:bg-success/15 text-pill-green text-xs px-2 sm:px-3 py-1 rounded-full whitespace-nowrap">
-          Alpha Build
+        <div className="absolute left-0 -top-6 blink bg-[#ffff00] text-[#cc0000] border-2 border-[#cc0000] text-xs px-2 sm:px-3 py-0.5 font-bold whitespace-nowrap" style={{ fontFamily: "Arial, sans-serif" }}>
+          ★ Alpha Build ★
         </div>
       </div>
       {/* Company motto / tagline */}

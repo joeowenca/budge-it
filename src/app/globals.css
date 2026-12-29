@@ -3,11 +3,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ============================================================================
+   BUDGE-IT! — Windows 95 Edition (1997-2003 aesthetic)
+   Light mode:  Windows 95 desktop — silver chrome, navy title bars, teal
+                tiled wallpaper, Times New Roman body / Arial headings.
+   Dark mode:   MS-DOS MODE — black phosphor terminal, Courier, scanlines.
+   ========================================================================== */
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: "Courier New", Courier, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -71,186 +78,566 @@
   }
 }
 
+/* ---------------------------------------------------------------------------
+   WINDOWS 95 PALETTE (light mode)
+   -------------------------------------------------------------------------- */
 :root {
-  --radius: 0.625rem;
-  /* Brand blue (light mode). Tweak here to change every primary-tinted item
-     (logo, hovers, etc.) — dark mode equivalent lives in .dark below. */
-  --primary: oklch(0.546 0.245 262.881);
-  /* Action blue (light mode). Independent knob for button text, link
-     text, and + icon buttons (text-action-blue utility). Separate from
-     the amount pill colours so it can be tuned on its own. */
-  --action-blue-text: oklch(0.546 0.245 262.881);
-  /* Amount pill colours (light mode). Each pill colour has a text
-     variable (--pill-x-text -> text-pill-x utilities) and a background
-     variable (--pill-x-bg -> bg-pill-x-bg utilities). AmountPill.tsx
-     applies an opacity modifier to the bg utilities for the tint.
-     Tweak here to restyle every pill in light mode. */
-  --pill-blue-text: oklch(0.546 0.245 262.881);
-  --pill-blue-bg: oklch(0.546 0.245 262.881);
-  --pill-green-text: oklch(0.527 0.154 150.069);
-  --pill-green-bg: oklch(0.723 0.219 149.579);
-  --pill-red-text: oklch(0.577 0.245 27.325);
-  --pill-red-bg: oklch(0.637 0.237 25.331);
-  --pill-yellow-text: oklch(0.476 0.114 61.907);
-  --pill-yellow-bg: oklch(0.795 0.184 86.047);
-  /* Yellow input border: mirrors the pill-yellow text colour so the
-     hover/focus border matches the amount text in both modes. Override
-     here only if you ever want the border to differ from the text. */
-  --pill-yellow-border: var(--pill-yellow-text);
-  --pill-gray-text: oklch(0.278 0.033 256.848);
-  --pill-gray-bg: oklch(0.446 0.03 256.802);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.95 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  /* Destructive hover (light mode). Own knob so the hover state can be
-     tuned independently of the base --destructive fill (hover:bg-destructive-hover).
-     In light mode hover typically goes a shade darker; in dark mode it goes
-     lighter (see .dark below). */
-  --destructive-hover: oklch(63.7% 0.237 25.331);
-  /* Semantic status colours (light mode). One knob per meaning: every
-     red/green/yellow accent in the app rides on these via utilities like
-     text-destructive, text-success, bg-warning/15. The *-foreground
-     tokens are the text colour used on solid destructive/success
-     fills (e.g. active tabs, hover states on icon buttons). */
-  --success: oklch(0.723 0.219 149.579);
-  --success-foreground: oklch(1 0 0);
-  --warning: oklch(85.2% 0.199 91.936);
-  /* Warning bg (light mode): companion knob to --warning for tinted
-     warning backgrounds (bg-warning-bg/15 etc.), mirroring the pill
-     text/bg pair. Tweak here to restyle warning tints in light mode. */
-  --warning-bg: oklch(0.795 0.184 86.047);
-  --destructive-foreground: oklch(1 0 0);
-  /* Modal scrim (dialog/sheet overlays). Pure black base; components
-     apply opacity modifiers (bg-overlay/50 dark:bg-overlay/80). */
-  --overlay: oklch(0 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Bevel kit: light/mid faces used for the classic 3D chrome everywhere. */
+  --bevel-shadow: #0a0a0a;   /* outermost dark line            */
+  --bevel-light: #ffffff;    /* top/left highlight             */
+  --bevel-mid-dark: #808080; /* inner dark line                */
+  --bevel-mid-light: #dfdfdf;/* inner light line               */
+  --tile: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='36'%20height='36'%3E%3Crect%20width='36'%20height='36'%20fill='%23008080'/%3E%3Cpath%20d='M18%202L34%2018L18%2034L2%2018Z'%20fill='none'%20stroke='%2300717a'%20stroke-width='2'/%3E%3Cpath%20d='M18%209L27%2018L18%2027L9%2018Z'%20fill='%230a8f8f'/%3E%3Ccircle%20cx='18'%20cy='18'%20r='1.6'%20fill='%2312a5a5'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='1.2'%20fill='%23006a6a'/%3E%3Ccircle%20cx='36'%20cy='0'%20r='1.2'%20fill='%23006a6a'/%3E%3Ccircle%20cx='0'%20cy='36'%20r='1.2'%20fill='%23006a6a'/%3E%3Ccircle%20cx='36'%20cy='36'%20r='1.2'%20fill='%23006a6a'/%3E%3C/svg%3E");
+
+  --radius: 0px; /* NOTHING is rounded in 1997 */
+
+  /* Brand navy — title bars, primary buttons, links. */
+  --primary: #000080;
+  --action-blue-text: #0000ee; /* classic hyperlink blue */
+
+  /* Amount pills: strong 90s colours, square bevelled chips. */
+  --pill-blue-text: #0000cd;
+  --pill-blue-bg: #0000cd;
+  --pill-green-text: #006400;
+  --pill-green-bg: #008000;
+  --pill-red-text: #cc0000;
+  --pill-red-bg: #ff0000;
+  --pill-yellow-text: #7a6000;
+  --pill-yellow-bg: #ffff00;
+  --pill-yellow-border: #7a6000;
+  --pill-gray-text: #404040;
+  --pill-gray-bg: #808080;
+
+  /* Desktop chrome: teal wallpaper, silver (192 grey) windows. */
+  --background: #008080;
+  --foreground: #000000;
+  --card: #c0c0c0;
+  --card-foreground: #000000;
+  --popover: #c0c0c0;
+  --popover-foreground: #000000;
+  --primary-foreground: #ffffff;
+  --secondary: #dfdfdf;
+  --secondary-foreground: #000000;
+  --muted: #dfdfdf;
+  --muted-foreground: #404040;
+  --accent: #c0c0c0;
+  --accent-foreground: #000000;
+  --destructive: #cc0000;
+  --destructive-hover: #ff0000;
+  --success: #008000;
+  --success-foreground: #ffffff;
+  --warning: #cc6600;
+  --warning-bg: #ffff00;
+  --destructive-foreground: #ffffff;
+  --overlay: #000080; /* title-bar navy scrims, very 1997 */
+  --border: #808080;
+  --input: #ffffff;
+  --ring: #000080;
+  --chart-1: #ff0000;
+  --chart-2: #0000ff;
+  --chart-3: #008000;
+  --chart-4: #ffff00;
+  --chart-5: #ff00ff;
+  --sidebar: #c0c0c0;
+  --sidebar-foreground: #000000;
+  --sidebar-primary: #000080;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dfdfdf;
+  --sidebar-accent-foreground: #000000;
+  --sidebar-border: #808080;
+  --sidebar-ring: #000080;
 }
 
+/* ---------------------------------------------------------------------------
+   MS-DOS MODE (dark mode) — black phosphor terminal
+   -------------------------------------------------------------------------- */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  /* Brand blue (dark mode): same hue/chroma as light mode, a pinch darker.
-     Tweak here to change every primary-tinted item in dark mode. */
-  --primary: oklch(48.8% 0.243 264.376);
-  /* Action blue (dark mode): lighter variant so button/link text pops
-     on dark backgrounds. Tweak here to restyle all action-blue items
-     in dark mode. */
-  --action-blue-text: oklch(70.7% 0.165 254.624);
-  /* Amount pill colours (dark mode): lighter text variants so pills
-     pop on dark backgrounds. Tweak here to restyle every pill in dark mode. */
-  --pill-blue-text: oklch(80.9% 0.105 251.813);
-  --pill-blue-bg: oklch(0.7 0.18 262.881);
-  --pill-green-text: oklch(87.1% 0.15 154.449);
-  --pill-green-bg: oklch(0.723 0.219 149.579);
-  --pill-red-text: oklch(80.8% 0.114 19.571);
-  --pill-red-bg: oklch(0.637 0.237 25.331);
-  --pill-yellow-text: oklch(92.4% 0.12 95.746);
-  --pill-yellow-bg: oklch(0.795 0.184 86.047);
-  --pill-gray-text: oklch(0.872 0.01 258.338);
-  --pill-gray-bg: oklch(0.551 0.027 264.364);
-  /* White text on primary/blue fills in dark mode (matches light mode).
-     The shadcn default (near-black) reads as dark-on-blue, which is wrong
-     for the brand blue used on buttons and active tabs. */
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  /* Destructive hover (dark mode): lighter than the base fill so the
-     hover brightens, mirroring how destructive/90 behaves in light mode.
-     Tweak here to control destructive button hovers in dark mode only. */
-  --destructive-hover: oklch(63.7% 0.237 25.331);
-  /* Semantic status colours (dark mode). The *-foreground tokens stay
-     white from :root — solid destructive/success fills keep white text
-     in both modes. */
-  --success: oklch(0.723 0.219 149.579);
-  --warning: oklch(0.905 0.182 98.111);
-  /* Warning bg (dark mode): companion knob to --warning. Tweak here to
-     restyle warning tints in dark mode. */
-  --warning-bg: oklch(0.795 0.184 86.047);
-  --overlay: oklch(0 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --bevel-shadow: #001100;
+  --bevel-light: #00cc00;
+  --bevel-mid-dark: #004400;
+  --bevel-mid-light: #006600;
+
+  --primary: #00ff00;
+  --action-blue-text: #00ffff;
+
+  --pill-blue-text: #00ffff;
+  --pill-blue-bg: #008888;
+  --pill-green-text: #00ff00;
+  --pill-green-bg: #006600;
+  --pill-red-text: #ff5555;
+  --pill-red-bg: #880000;
+  --pill-yellow-text: #ffff55;
+  --pill-yellow-bg: #888800;
+  --pill-yellow-border: #ffff55;
+  --pill-gray-text: #aaaaaa;
+  --pill-gray-bg: #444444;
+
+  --background: #000000;
+  --foreground: #00ff00;
+  --card: #000800;
+  --card-foreground: #00ff00;
+  --popover: #000800;
+  --popover-foreground: #00ff00;
+  --primary-foreground: #000000;
+  --secondary: #002200;
+  --secondary-foreground: #00ff00;
+  --muted: #001a00;
+  --muted-foreground: #00bb00;
+  --accent: #003300;
+  --accent-foreground: #00ff00;
+  --destructive: #ff5555;
+  --destructive-hover: #ff0000;
+  --success: #00ff00;
+  --success-foreground: #000000;
+  --warning: #ffff00;
+  --warning-bg: #555500;
+  --destructive-foreground: #000000;
+  --overlay: #000000;
+  --border: #00aa00;
+  --input: #000000;
+  --ring: #00ff00;
+  --chart-1: #00ff00;
+  --chart-2: #00ffff;
+  --chart-3: #ffff00;
+  --chart-4: #ff00ff;
+  --chart-5: #ff8000;
+  --sidebar: #000800;
+  --sidebar-foreground: #00ff00;
+  --sidebar-primary: #00ff00;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #002200;
+  --sidebar-accent-foreground: #00ff00;
+  --sidebar-border: #00aa00;
+  --sidebar-ring: #00ff00;
 }
 
+/* ---------------------------------------------------------------------------
+   KEYFRAMES — blink, marquee, rainbow, construction wobble, CRT flicker
+   -------------------------------------------------------------------------- */
+@keyframes blink95 {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes marquee95 {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+@keyframes rainbow95 {
+  0% { background-position: 0% center; filter: hue-rotate(0deg); }
+  100% { background-position: 200% center; filter: hue-rotate(360deg); }
+}
+
+@keyframes wobble95 {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes star-fade {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), 14px) scale(0.3); }
+}
+
+@keyframes crt-flicker {
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 1; }
+}
+
+/* ---------------------------------------------------------------------------
+   BASE — the whole app is a Win95 shell now
+   -------------------------------------------------------------------------- */
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    /* Smoothly interpolate theme swaps (light <-> dark) instead of snapping.
-       Covers background-color, text, borders, fill/stroke.
-       150ms is the canonical theme-swap duration app-wide: it matches
-       Tailwind's --default-transition-duration (used by transition-*
-       utilities) and must stay in sync with it. Overlay open/close
-       animations use tw-animate-css animation-duration-* utilities,
-       which set only the keyframe duration and never touch this
-       transition-duration, so theme swaps stay uniform everywhere. */
     transition-property: background-color, border-color, color, fill, stroke;
-    transition-duration: 150ms;
-    transition-timing-function: ease-out;
+    transition-duration: 0ms; /* Win95 never eased. Ever. */
+    border-radius: 0 !important; /* no soft corners in 1997 */
   }
 
-  /* Respect users who ask for reduced motion: no theme fade. */
   @media (prefers-reduced-motion: reduce) {
     * {
       transition: none;
+      animation: none;
     }
   }
-  body {
-    @apply bg-background text-foreground;
-  }
 
-  /* iOS 26+ Liquid Glass fills the strip behind the status bar from the page's
-     top edge; html/body background is the fallback fill when WebKit's edge
-     sampling is ambiguous, and what shows while the page is stretched past the
-     top. Keep in sync with --background. */
   html {
     background-color: var(--background);
   }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Times New Roman", Times, serif;
+    /* Repeating tile desktop wallpaper (light mode). Dark mode gets the
+       CRT scanline treatment instead — see .dark body::after below. */
+    background-image: var(--tile);
+    background-repeat: repeat;
+  }
+
+  /* MS-DOS MODE: Courier terminal + phosphor glow + CRT scanlines. */
+  .dark body {
+    font-family: "Courier New", Courier, monospace;
+    background-image: none;
+    text-shadow: 0 0 2px rgba(0, 255, 0, 0.5);
+  }
+
+  .dark body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 255, 0, 0.05) 0px,
+      rgba(0, 255, 0, 0.05) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    animation: crt-flicker 0.15s infinite;
+  }
+
+  /* Headings, nav, buttons: Arial. Body copy: Times New Roman. */
+  h1, h2, h3, h4, h5, h6, button, input, select, textarea, nav, .font-sans {
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  /* Classic selection: navy bar, white text. */
+  ::selection {
+    background: #000080;
+    color: #ffff00;
+  }
+  .dark ::selection {
+    background: #00ff00;
+    color: #000000;
+  }
+
+  /* --- Buttons: the canonical Win95 bevel ------------------------------- */
+  button {
+    border-radius: 0 !important;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  [data-slot="button"] {
+    box-shadow:
+      inset -1px -1px 0 0 var(--bevel-shadow),
+      inset 1px 1px 0 0 var(--bevel-light),
+      inset -2px -2px 0 0 var(--bevel-mid-dark),
+      inset 2px 2px 0 0 var(--bevel-mid-light) !important;
+  }
+
+  [data-slot="button"]:active {
+    box-shadow:
+      inset 1px 1px 0 0 var(--bevel-shadow),
+      inset -1px -1px 0 0 var(--bevel-light),
+      inset 2px 2px 0 0 var(--bevel-mid-dark),
+      inset -2px -2px 0 0 var(--bevel-mid-light) !important;
+  }
+
+  /* Classic dotted focus ring inside the button face. */
+  [data-slot="button"]:focus-visible {
+    outline: 1px dotted currentColor !important;
+    outline-offset: -5px !important;
+    box-shadow: none !important;
+  }
+
+  /* --- Inputs: sunken white field with inset bevel ---------------------- */
+  input,
+  textarea,
+  select {
+    background-color: var(--input) !important;
+    color: var(--foreground);
+    border-radius: 0 !important;
+    box-shadow:
+      inset 1px 1px 0 0 var(--bevel-shadow),
+      inset -1px -1px 0 0 var(--bevel-light),
+      inset 2px 2px 0 0 var(--bevel-mid-dark),
+      inset -2px -2px 0 0 var(--bevel-mid-light) !important;
+    border: none !important;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .dark input,
+  .dark textarea,
+  .dark select {
+    background-color: #000000 !important;
+    color: #00ff00;
+    caret-color: #00ff00;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #808080;
+  }
+
+  /* --- Cards & windows: raised 3D panels -------------------------------- */
+  [data-slot="card"],
+  .win-window {
+    border: 1px solid var(--bevel-mid-dark);
+    box-shadow:
+      inset -1px -1px 0 0 var(--bevel-shadow),
+      inset 1px 1px 0 0 var(--bevel-light),
+      inset -2px -2px 0 0 var(--bevel-mid-dark),
+      inset 2px 2px 0 0 var(--bevel-mid-light),
+      4px 4px 0 0 rgba(0, 0, 0, 0.35);
+  }
+
+  /* Sunken panels (lists, tables, code): the opposite bevel. */
+  .win-inset {
+    border: 1px solid var(--bevel-mid-dark);
+    box-shadow:
+      inset 1px 1px 0 0 var(--bevel-shadow),
+      inset -1px -1px 0 0 var(--bevel-light),
+      inset 2px 2px 0 0 var(--bevel-mid-dark),
+      inset -2px -2px 0 0 var(--bevel-mid-light);
+  }
+
+  /* Every silver panel (bg-card utility) becomes a raised Win95 window,
+     whatever component it belongs to (BudgetNet, category cards, toasts...). */
+  .bg-card {
+    box-shadow:
+      inset -1px -1px 0 0 var(--bevel-shadow),
+      inset 1px 1px 0 0 var(--bevel-light),
+      inset -2px -2px 0 0 var(--bevel-mid-dark),
+      inset 2px 2px 0 0 var(--bevel-mid-light),
+      3px 3px 0 0 rgba(0, 0, 0, 0.3);
+  }
+
+  /* --- Title bars: navy -> blue gradient, white Arial bold -------------- */
+  .win-titlebar {
+    background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    text-shadow: 1px 1px 0 #000000;
+  }
+
+  .dark .win-titlebar {
+    background: #000000;
+    color: #00ff00;
+    border-bottom: 1px solid #00aa00;
+    text-shadow: 0 0 3px rgba(0, 255, 0, 0.7);
+  }
+
+  /* Small window control buttons (_ □ x) */
+  .win-ctrl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 16px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 1;
+    color: #000000;
+    background: #c0c0c0;
+    box-shadow:
+      inset -1px -1px 0 0 var(--bevel-shadow),
+      inset 1px 1px 0 0 var(--bevel-light),
+      inset -2px -2px 0 0 var(--bevel-mid-dark),
+      inset 2px 2px 0 0 var(--bevel-mid-light);
+    cursor: default;
+    user-select: none;
+  }
+
+  .win-ctrl:active {
+    box-shadow:
+      inset 1px 1px 0 0 var(--bevel-shadow),
+      inset -1px -1px 0 0 var(--bevel-light);
+  }
+
+  /* --- Chunky Win95 scrollbars ------------------------------------------ */
+  ::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+  }
+
+  ::-webkit-scrollbar-track {
+    /* classic checkered grey track */
+    background:
+      repeating-conic-gradient(#ffffff 0% 25%, #dfdfdf 0% 50%) 0 0 / 2px 2px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #c0c0c0;
+    box-shadow:
+      inset -1px -1px 0 0 var(--bevel-shadow),
+      inset 1px 1px 0 0 var(--bevel-light),
+      inset -2px -2px 0 0 var(--bevel-mid-dark),
+      inset 2px 2px 0 0 var(--bevel-mid-light);
+  }
+
+  ::-webkit-scrollbar-button:vertical:decrement,
+  ::-webkit-scrollbar-button:vertical:increment,
+  ::-webkit-scrollbar-button:horizontal:decrement,
+  ::-webkit-scrollbar-button:horizontal:increment {
+    display: block;
+    background: #c0c0c0;
+    box-shadow:
+      inset -1px -1px 0 0 var(--bevel-shadow),
+      inset 1px 1px 0 0 var(--bevel-light);
+  }
+
+  .dark ::-webkit-scrollbar-track {
+    background: #001100;
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    background: #003300;
+    box-shadow:
+      inset -1px -1px 0 0 #000000,
+      inset 1px 1px 0 0 #00cc00;
+  }
+
+  html {
+    scrollbar-color: #c0c0c0 #dfdfdf; /* Firefox */
+  }
+
+  .dark html {
+    scrollbar-color: #00cc00 #001100;
+  }
+
+  /* --- Rules & tables ---------------------------------------------------- */
+  hr {
+    border: none;
+    height: 2px;
+    background:
+      linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff);
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+
+  th, td {
+    border: 1px solid var(--border);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   RETRO UTILITIES — unlayered so they always win over Tailwind utilities
+   -------------------------------------------------------------------------- */
+
+/* Blinking text (the infamous <blink>) */
+.blink {
+  animation: blink95 1s steps(1) infinite;
+}
+
+/* CSS marquee */
+.marquee {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.marquee > .marquee-inner {
+  display: inline-block;
+  animation: marquee95 18s linear infinite;
+}
+
+/* Rainbow gradient text, sliding */
+.rainbow-text {
+  background: linear-gradient(
+    90deg,
+    #ff0000, #ff8000, #ffff00, #00cc00, #00ffff, #0000ff, #ff00ff, #ff0000
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: rainbow95 4s linear infinite;
+}
+
+/* Wobbling under-construction sign */
+.wobble {
+  display: inline-block;
+  animation: wobble95 0.6s ease-in-out infinite;
+}
+
+/* Star cursor-trail particle */
+.trail-star {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1;
+  animation: star-fade 0.8s ease-out forwards;
+}
+
+/* Fake hit-counter digits: black box, lime LED numerals */
+.hit-counter {
+  display: inline-flex;
+  gap: 2px;
+  background: #000000;
+  border: 2px inset #808080;
+  padding: 2px 4px;
+}
+
+.hit-counter span {
+  font-family: "Courier New", Courier, monospace;
+  font-weight: bold;
+  font-size: 14px;
+  color: #00ff00;
+  background: #001100;
+  padding: 0 3px;
+  border: 1px solid #003300;
+}
+
+/* 88x31 web badges */
+.web-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 31px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 8px;
+  font-weight: bold;
+  line-height: 1.1;
+  text-align: center;
+  border: 1px solid #000000;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+/* Menu-bar item: File Edit View ... */
+.menu-item {
+  padding: 2px 8px;
+  cursor: default;
+  user-select: none;
+}
+
+.menu-item:hover {
+  background: #000080;
+  color: #ffffff;
+}
+
+.dark .menu-item:hover {
+  background: #00ff00;
+  color: #000000;
+}
+
+/* Beveled panel helpers used by retro decorations */
+.win-outset {
+  background: #c0c0c0;
+  box-shadow:
+    inset -1px -1px 0 0 var(--bevel-shadow),
+    inset 1px 1px 0 0 var(--bevel-light),
+    inset -2px -2px 0 0 var(--bevel-mid-dark),
+    inset 2px 2px 0 0 var(--bevel-mid-light);
+}
+
+.dark .win-outset {
+  background: #000800;
+}
+
+/* Dialogs/popovers get the full window treatment */
+[data-slot="dialog-content"],
+[data-slot="popover-content"],
+[data-slot="sheet-content"],
+[role="dialog"] {
+  border-radius: 0 !important;
 }

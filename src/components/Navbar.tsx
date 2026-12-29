@@ -9,6 +9,8 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { Calculator as CalculatorIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+const MENU_ITEMS = ["File", "Edit", "View", "Insert", "Favorites", "Tools", "Help"];
+
 export default function Navbar() {
   const [calcOpen, setCalcOpen] = React.useState(false);
   const pathname = usePathname();
@@ -36,34 +38,79 @@ export default function Navbar() {
     // fixed/sticky, full-width, opaque box at the top-centre of the viewport
     // (WebKit bug 317153 / rexdotsh/ios-pwa-top-blur). A static header never
     // qualifies, so the frosted blue band stays. Do not add backdrop-filter here.
-    <nav className="sticky top-0 z-40 w-full border-b bg-background h-16 flex items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
-      <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-        {!isAuthPage && (
-          <Link href="/" className="font-black text-2xl sm:text-4xl tracking-tight text-primary whitespace-nowrap">
-            Budge-it!
-          </Link>
-        )}
-        <div className="bg-pill-green-bg/10 dark:bg-success/15 text-pill-green text-xs px-2 sm:px-3 py-1 rounded-full whitespace-nowrap">
-          Alpha Build
+    <nav className="sticky top-0 z-40 w-full shrink-0">
+      {/* ── Win95 title bar ─────────────────────────────────────────────── */}
+      <div className="win-titlebar flex items-center gap-2 h-8 px-2">
+        <span aria-hidden className="text-sm">
+          💾
+        </span>
+        <Link
+          href="/"
+          className="text-sm sm:text-base font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis"
+          style={{ textShadow: "1px 1px 0 #000" }}
+        >
+          Budge-it! - [Budget Manager]
+        </Link>
+        <div className="ml-auto flex items-center gap-0.5">
+          <button type="button" className="win-ctrl" aria-hidden tabIndex={-1}>
+            _
+          </button>
+          <button type="button" className="win-ctrl" aria-hidden tabIndex={-1}>
+            □
+          </button>
+          <button
+            type="button"
+            className="win-ctrl"
+            aria-label="Close (does nothing, as is tradition)"
+            onClick={() =>
+              window.alert(
+                "It is now safe to close Budge-it!.\n\n(Just kidding. You can't close Windows 95 from inside Windows 95.)"
+              )
+            }
+          >
+            ✕
+          </button>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-        {!isAuthPage && (
+      {/* ── Menu bar + app controls ─────────────────────────────────────── */}
+      <div
+        className="flex items-center gap-0.5 h-9 px-1 text-sm"
+        style={{
+          background: "var(--card)",
+          borderBottom: "2px solid var(--bevel-mid-dark)",
+          boxShadow: "inset 0 1px 0 0 var(--bevel-light)",
+          color: "var(--card-foreground)",
+        }}
+      >
+        {MENU_ITEMS.map((item) => (
+          <span key={item} className="menu-item hidden sm:inline-block">
+            <span className="underline">{item[0]}</span>
+            {item.slice(1)}
+          </span>
+        ))}
+        <span className="menu-item sm:hidden">
+          <span className="underline">F</span>ile
+        </span>
+
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <span className="blink text-xs font-bold text-[#cc0000] whitespace-nowrap hidden sm:inline">
+            ★ Alpha Build ★
+          </span>
           <Button
             type="button"
             variant="outline"
-            size="icon"
+            size="icon-sm"
             aria-label="Toggle calculator"
             aria-pressed={calcOpen}
             onClick={() => setCalcOpen((v) => !v)}
-            className="rounded-full border-0 bg-muted hover:bg-primary hover:text-primary-foreground dark:hover:bg-primary"
+            className="bg-muted"
           >
             <CalculatorIcon className="size-4" />
           </Button>
-        )}
-        <ThemeToggle />
-        {!isAuthPage && <SignOutButton />}
+          <ThemeToggle />
+          <SignOutButton />
+        </div>
       </div>
       <Calculator open={calcOpen} onOpenChange={setCalcOpen} />
     </nav>
