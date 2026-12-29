@@ -245,4 +245,12 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /* iOS 26+ Liquid Glass fills the strip behind the status bar from the page's
+     top edge; html/body background is the fallback fill when WebKit's edge
+     sampling is ambiguous, and what shows while the page is stretched past the
+     top. Keep in sync with --background. */
+  html {
+    background-color: var(--background);
+  }
 }

@@ -14,9 +14,13 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     // No statusBarStyle: "black-translucent". iOS 26+ deprecated that mode and
-    // paints a frosted gradient/scrim over the top of installed home-screen web
-    // apps instead of a transparent status bar. Leaving it unset gives an opaque
-    // status bar that matches the page color, with the web view below it.
+    // paints a frosted gradient/scrim (Liquid Glass "scroll pocket") over the
+    // top of installed home-screen web apps instead of a transparent status bar.
+    // Removing the tag alone is not enough: WebKit also requires a fixed/sticky,
+    // full-width, opaque element at the top-centre of the viewport to sample as
+    // the status-bar fill colour — see the sticky <nav> in Navbar.tsx. Note the
+    // status-bar style is captured when the home-screen icon is added, so users
+    // must delete and re-add the icon for this change to take effect.
     title: "Budge-it",
   },
 };
