@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { WinIcon } from "@/components/WinIcon";
 
 /* ---------------------------------------------------------------------------
    StarTrail — the obligatory Geocities cursor trail. Sparkles follow the
@@ -86,7 +87,7 @@ function WebringLink({ label }: { label: string }) {
       href="#"
       onClick={(e) => {
         e.preventDefault();
-        window.alert("The Budge-it! Webring is under construction! 🚧");
+        window.alert("The Budge-it! Webring is under construction!");
       }}
       className="text-[#0000ee] underline hover:text-[#ff0000] hover:bg-[#ffff00] px-0.5"
       style={{ fontFamily: "Arial, sans-serif" }}
@@ -159,15 +160,11 @@ export function RetroFooter() {
         className="flex flex-wrap items-center justify-center gap-2 px-3 pb-1 text-xs"
         style={{ fontFamily: "Arial, sans-serif" }}
       >
-        <span className="wobble text-base" aria-hidden>
-          🚧
-        </span>
+        <WinIcon name="construction" size={16} className="wobble" />
         <span className="font-bold" style={{ color: "#cc0000" }}>
           This page is ALWAYS under construction!
         </span>
-        <span className="wobble text-base" aria-hidden>
-          🚧
-        </span>
+        <WinIcon name="construction" size={16} className="wobble" />
       </div>
       <div
         className="flex flex-wrap items-center justify-center gap-2 px-3 pb-2 text-xs"

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ChevronRight, CheckIcon, XIcon, Calendar } from "lucide-react";
 import { AmountPill } from "@/components/AmountPill";
+import { WinIcon } from "@/components/WinIcon";
 import { ReadBudgetItemType } from "@/db/schema";
 import { setPaymentPaid } from "@/app/actions/budgetActions";
 import { notifyUpdateFailed } from "@/components/UpdateFailedToast";
@@ -133,7 +134,7 @@ export function UpcomingPayments({ firstIncomeItem, paymentItems, period, paidKe
           onClick={() => setIsExpanded(!isExpanded)}
         >
           <span className="font-semibold truncate">
-            <span className="mr-2 text-xl">📅</span>
+            <WinIcon name="calendar" size={20} className="mr-2" />
             Upcoming
           </span>
           <ChevronRight

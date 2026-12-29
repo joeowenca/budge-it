@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
+import { WinIcon } from "@/components/WinIcon";
 import { AmountPill, AmountPillColorTypes } from "@/components/AmountPill";
 import { convertAmountToCurrency } from "@/lib/utils";
 
@@ -44,7 +45,7 @@ export function BudgetNet({
           onClick={() => setIsExpanded(!isExpanded)}
         >
           <span className="font-semibold truncate">
-            <span className="mr-2 text-xl">📊</span>
+            <WinIcon name="chart" size={20} className="mr-2" />
             Net
           </span>
           <ChevronRight

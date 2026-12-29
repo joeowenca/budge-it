@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import SignOutButton from "@/components/SignOutButton";
 import Calculator from "@/components/Calculator";
 import ThemeToggle from "@/components/ThemeToggle";
+import { WinIcon } from "@/components/WinIcon";
 import { Calculator as CalculatorIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -41,9 +42,7 @@ export default function Navbar() {
     <nav className="sticky top-0 z-40 w-full shrink-0">
       {/* ── Win95 title bar ─────────────────────────────────────────────── */}
       <div className="win-titlebar flex items-center gap-2 h-8 px-2">
-        <span aria-hidden className="text-sm">
-          💾
-        </span>
+        <WinIcon name="floppy" size={16} />
         <Link
           href="/"
           className="text-sm sm:text-base font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis"

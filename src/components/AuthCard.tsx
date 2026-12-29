@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { WinIcon } from "@/components/WinIcon"
 import {
   Form,
   FormControl,
@@ -134,9 +135,7 @@ export default function AuthCard({
         <Card className="w-full max-w-md">
           {/* Win95 title bar for the dialog window */}
           <div className="win-titlebar flex items-center gap-2 px-2 py-1 -mt-6">
-            <span aria-hidden className="text-xs">
-              🔒
-            </span>
+            <WinIcon name="lock" size={14} />
             <span className="text-xs sm:text-sm">{title}</span>
             <div className="ml-auto flex items-center gap-0.5">
               <span className="win-ctrl" aria-hidden>

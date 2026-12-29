@@ -448,6 +448,16 @@
       inset -1px -1px 0 0 var(--bevel-light);
   }
 
+  /* --- Old Windows desktop icons (emoji replacements) --------------------- */
+  .win-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+  }
+
   /* --- Chunky Win95 scrollbars ------------------------------------------ */
   ::-webkit-scrollbar {
     width: 16px;
